@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Pipe Layout</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<meta name="theme-color" content="#0f3f86">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pipe Layout">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="claude:search" content="A phone drawing tool for plumbing underground and rough-in layouts. Tap a start point and an end point to lay pipe, pick the pipe size, and turns snap to 90, 45 and 22-1/2 degree bends. It places the fittings on the drawing and keeps a running fittings and pipe list, in a blueprint style with blue pipes and red fitting labels.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15181d);--ink:light-dark(#15181d,#eef1f5);--mut:light-dark(#5b6472,#a3acb9);--line:light-dark(#e1e5eb,#2b313a);--chip:light-dark(#eef2f8,#232932);--acc:#1652c8;--acc2:light-dark(#1652c8,#7aa6ff);--red:#d23a1e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;overflow:hidden;display:flex;flex-direction:column;height:100dvh;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+header{display:flex;align-items:center;gap:2px;padding:4px 6px;border-bottom:1px solid var(--line);flex:none}
+header .name{flex:1;text-align:left;font-weight:700;font-size:16px;padding:10px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .name small{font-weight:400;color:var(--mut);margin-left:6px;font-size:13px}
+.ib{min-width:44px;height:44px;border-radius:10px;display:grid;place-items:center}
+.ib:active{background:var(--chip)}
+.ib:disabled{opacity:.35}
+.ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#listBtn{padding:0 10px;font-weight:600;gap:6px;display:flex;align-items:center;background:var(--chip);height:36px;border-radius:18px;margin:0 4px}
+#listBtn{background:var(--acc);color:#fff;padding:0 14px 0 10px;font-weight:700}
+#listBtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+main{flex:1;position:relative;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;-webkit-touch-callout:none;display:block}
+#cv text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+#hint{position:absolute;left:8px;right:58px;top:8px;font-size:12.5px;line-height:1.3;background:light-dark(rgba(255,255,255,.92),rgba(21,24,29,.92));border:1px solid var(--line);border-radius:10px;padding:5px 9px;pointer-events:none;box-shadow:none}
+#hint b{color:var(--acc2)}
+.fl{position:absolute;right:8px;display:grid;gap:8px}
+.fl button{width:42px;height:42px;border-radius:12px;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.1);font-weight:700;font-size:13px}
+.fl svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#key{position:absolute;left:8px;bottom:50px;display:flex;flex-direction:column;gap:1px;font-size:12px;line-height:1.3;background:light-dark(rgba(255,255,255,.94),rgba(21,24,29,.94));border:1px solid var(--line);border-radius:10px;padding:5px 9px;pointer-events:none}
+#key[hidden]{display:none}#key i{font-style:normal;display:inline-block;width:18px;font-weight:800;color:var(--red)}#key em{font-style:normal;color:var(--mut);font-size:11px}
+#views{position:absolute;left:8px;bottom:8px;display:flex;background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:3px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+#views button{height:32px;padding:0 13px;font-size:13.5px;border-radius:19px;font-weight:700;color:var(--mut)}
+#views button.on{background:var(--acc);color:#fff}
+#live{position:absolute;right:8px;bottom:8px;width:min(52%,220px);max-height:34%;display:flex;flex-direction:column;background:light-dark(rgba(255,255,255,.95),rgba(21,24,29,.95));border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.12);font-size:11.5px;line-height:1.25}
+#live .lh{display:flex;align-items:center;justify-content:space-between;padding:3px 4px 3px 9px;font-weight:700;border-bottom:1px solid var(--line)}
+#live .lh button{height:28px;padding:0 8px;border-radius:8px;background:var(--chip);font-size:12px;font-weight:600}
+#live .lb{overflow:auto;padding:3px 9px 6px}
+#live .lb div{display:flex;gap:6px;padding:1px 0}
+#live .lb b{min-width:22px;text-align:right;color:var(--red);font-variant-numeric:tabular-nums}
+#live .lb .pp b{color:var(--acc2);min-width:28px}
+#live .lb em{font-style:normal;color:var(--mut)}
+#live .tabs{display:flex;background:var(--chip);border-radius:9px;padding:2px}#live .lh .tabs button{height:26px;padding:0 8px;border-radius:7px;background:none;color:var(--mut);font-weight:700}#live .lh .tabs button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+#live .bd{font-style:normal;display:inline-block;min-width:16px;height:16px;line-height:16px;border-radius:8px;background:var(--red);color:#fff;font-size:10.5px;text-align:center;margin-left:4px;padding:0 3px}#live .bd.okb{background:#1f8a4c}#live .bd.nb{background:var(--acc)}
+#live .lb .ci{gap:5px;align-items:flex-start;padding:2px 0}#live .lb .ci b{min-width:12px;text-align:center}#live .lb .ci[data-at]{cursor:pointer}
+.ci.bad b,.cr.bad>b{color:var(--red)}.ci.chk b,.cr.chk>b{color:#c27a00}.ci.ok b,.cr.ok>b{color:#1f8a4c}.ci.info b,.cr.info>b{color:var(--mut)}#live .lb .ci.info span{color:var(--mut)}
+#live .lb .cb{display:block;color:var(--mut);font-size:10.5px;padding-top:4px;border-top:1px solid var(--line);margin-top:4px}
+.cr{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.cr>b{min-width:16px;text-align:center;font-size:16px}.cr strong{display:block;font-size:15px}.cr p{margin:2px 0 0;font-size:13.5px}.cr em{font-style:normal;font-weight:700;color:var(--acc2);white-space:nowrap}.cr[data-at]{cursor:pointer}
+#live.min .lb{display:none}
+#live.min{width:auto}
+footer{flex:none;border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom)}
+#ctx{display:flex;gap:6px;padding:8px 8px 4px;overflow-x:auto;scrollbar-width:none;align-items:center;min-height:52px}
+#ctx::-webkit-scrollbar{display:none}
+.chip{flex:none;height:40px;padding:0 14px;border-radius:20px;background:var(--chip);font-weight:600;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.chip.on{background:var(--acc);color:#fff}
+.chip.end{background:var(--red);color:#fff}
+.chip.sz{padding:0 12px;min-width:46px;justify-content:center}
+.seg{flex:none;display:flex;background:var(--chip);border-radius:20px;padding:3px}.seg button{height:34px;padding:0 14px;border-radius:17px;font-weight:600;color:var(--mut)}.seg button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.chip .sw{display:inline-block;width:18px;border-radius:3px;background:currentColor}
+.lbl{flex:none;color:var(--mut);font-size:13px;padding:0 4px 0 2px}
+#tools{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:0 4px 4px}
+#tools button{height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--mut);border-radius:12px}
+#tools button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tools button.on{color:var(--acc2);background:var(--chip);font-weight:700}
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;z-index:5}
+#sheet[hidden]{display:none}
+#sheet.rv{background:transparent;pointer-events:none}#sheet.rv .panel{pointer-events:auto;max-height:48dvh;box-shadow:0 -6px 24px rgba(0,0,0,.25)}
+.step{font-size:13px;color:var(--mut);margin:2px 0 4px}
+.panel{background:var(--bg);width:100%;max-width:640px;margin:0 auto;border-radius:18px 18px 0 0;max-height:82dvh;overflow:auto;padding:6px 16px calc(18px + env(safe-area-inset-bottom));-webkit-user-select:text;user-select:text}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 10px}
+.panel h2{font-size:20px;line-height:1.15;margin:4px 0 10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.panel h3{font-size:13px;color:var(--mut);font-weight:600;margin:16px 0 6px}
+.panel p{margin:6px 0;color:var(--mut);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.btn{height:44px;padding:0 16px;border-radius:12px;background:var(--chip);font-weight:600}
+.btn.pri{background:var(--acc);color:#fff}
+.btn.dan{color:var(--red)}
+.btn.wide{width:100%;margin-top:8px}
+.x{width:40px;height:40px;border-radius:20px;background:var(--chip);font-size:20px;line-height:1}
+input[type=text],input[type=number]{font:inherit;font-size:16px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;width:100%}
+.lenrow{display:grid;grid-template-columns:1fr auto 1fr auto;gap:6px;align-items:center}
+ul.list{list-style:none;margin:0;padding:0}
+ul.list li{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);align-items:baseline}
+ul.list li b{min-width:34px;text-align:right;color:var(--red);font-variant-numeric:tabular-nums}
+ul.list li span{flex:1}
+ul.list li em{font-style:normal;color:var(--mut);font-size:13px;white-space:nowrap}
+.drw{display:flex;width:100%;text-align:left;padding:12px 4px;border-bottom:1px solid var(--line);gap:10px;align-items:center}
+.drw span{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drw em{font-style:normal;color:var(--mut);font-size:13px}
+.drw.on span{color:var(--acc2)}
+.sw2{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.hw{border-bottom:1px solid var(--line)}.hw summary{padding:11px 2px;font-weight:600;cursor:pointer}.hw p{margin:0 0 10px}
+.prev img{width:100%;border:1px solid var(--line);border-radius:8px;-webkit-touch-callout:default}
+.toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:18px;font-size:14px;z-index:9;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){.panel{animation:up .18s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.6}}}
+</style>
+</head>
+<body>
+<header>
+  <button class="name" id="nameBtn" aria-label="Drawings">Pipe layout</button>
+  <button class="ib" id="undo" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+  <button class="ib" id="redo" aria-label="Redo"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+  <button id="listBtn" aria-label="New drawing or clear the screen"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New</button>
+  <button class="ib" id="menuBtn" aria-label="Menu"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button>
+</header>
+<main id="stage">
+  <svg id="cv" aria-label="Drawing"></svg>
+  <div id="hint">Loading…</div>
+  <div class="fl" style="top:10px">
+    <button id="fit" aria-label="Fit drawing">Fit</button>
+  </div>
+ <div id="key" hidden><b>Sketch key</b><span><i>✕</i>Reducer</span><span><i>○</i>Cleanout</span><span><i>□</i>Backwater valve</span><em>Draw the mark on a pipe.</em></div>
+ <div id="live"><div class="lh"><span class="tabs"><button id="tabList">List</button><button id="tabCode">Code</button></span><span><button id="liveOpen">Full</button> <button id="liveMin" aria-label="Hide list">Hide</button></span></div><div class="lb" id="liveB"></div></div>
+  <div id="views" role="group" aria-label="Layout"><button data-view="ground">Ground</button><button data-view="wall">Wall</button></div>
+</main>
+<footer>
+  <div id="ctx"></div>
+  <nav id="tools">
+    <button data-tool="pipe"><svg viewBox="0 0 24 24"><path d="M4 20V10a4 4 0 0 1 4-4h12" stroke-width="3.2"/></svg>Pipe</button>
+    <button data-tool="free"><svg viewBox="0 0 24 24"><path d="M3 18c3-1 4-6 7-6s2 5 5 5 4-7 6-9"/></svg>Sketch</button>
+    <button data-tool="fx"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 7v10M7 12h10"/></svg>Fixture</button>
+    <button data-tool="wall"><svg viewBox="0 0 24 24"><path d="M4 4v16h16" stroke-width="3.2"/></svg>Wall</button>
+    <button data-tool="text"><svg viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>Label</button>
+    <button data-tool="select"><svg viewBox="0 0 24 24"><path d="M7 11V5a2 2 0 0 1 4 0v5m0-1a2 2 0 0 1 4 0v2m0-1a2 2 0 0 1 4 0v4a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-3l-2-4a2 2 0 0 1 3-2l1 1.5"/></svg>Edit</button>
+  </nav>
+</footer>
+<div id="sheet" hidden><div class="panel" role="dialog" aria-modal="true"><div class="grab"></div><div id="sb"></div></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const cv=$('#cv'),hintEl=$('#hint');
+const SIZES=[1.5,2,3,4];
+const PW={1.5:3,2:4.2,3:6.2,4:8.4,6:11};
+const FX={co:'Cleanout',bwv:'Backwater valve',wc:'Toilet',lav:'Lav',ks:'Kitchen sink',sh:'Shower',tub:'Tub',fd:'Floor drain',wm:'Washer',stack:'Stack'};
+const TH={
+ paper:{bg:'#fbfbf7',g1:'#e8ecf2',g2:'#ced6e1',pipe:'#1652c8',fit:'#d23a1e',wall:'#1d1d1d',ink:'#1d1d1d',fill:'#f2f2ee',guide:'#8796b3',prev:'#0b8a5c',sel:'rgba(255,190,0,.45)'},
+ blue:{bg:'#0f3f86',g1:'rgba(255,255,255,.08)',g2:'rgba(255,255,255,.2)',pipe:'#ffffff',fit:'#ffd23f',wall:'#bcd3ff',ink:'#ffffff',fill:'rgba(255,255,255,.07)',guide:'#9fc0ff',prev:'#7dffb0',sel:'rgba(255,210,63,.4)'}
+};
+const FXS={bwv:'BWV'};
+const RISER=['stack','wc','lav','ks','wm'],RISER_FT=3; // a 90 with a short piece of pipe as the riser
+const BWV={nc:'Normally closed (flapper)',no:'Normally open (full port)'};
+const LS='pipesketch.v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-5);
+const norm=a=>((a%360)+360)%360;
+const adiff=(a,b)=>{const d=Math.abs(norm(a)-norm(b));return d>180?360-d:d};
+const snap22=a=>Math.round(a/22.5)*22.5;
+const rad=a=>a*Math.PI/180;
+const dirOf=(p,q)=>norm(Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI);
+const dist=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
+const frac=s=>s===1.5?'1-1/2':s===1.25?'1-1/4':String(s);
+const inch=s=>frac(s)+'"';
+const short=s=>s===1.5?'1½"':s+'"';
+const fmtLen=ft=>{let t=Math.round(ft*12),f=Math.floor(t/12),i=t-f*12;return i?`${f}'-${i}"`:`${f}'`};
+const sticks=ft=>{const n=Math.ceil(ft/S.stick-1e-6);return `${n} × ${S.stick}' stick${n===1?'':'s'}`};
+const num=v=>{v=Number(v);return isFinite(v)?v:0};
+
+/* ---------- store ---------- */
+let store=null;
+function sample(){
+ const N=(x,y,o={})=>({x,y,...o});
+ const nodes={n1:N(2,2,{fx:'stack'}),n2:N(2,10),n3:N(4,12),n6:N(7.5,12),n8:N(14.5,12),n12:N(19,12),n5:N(23,12,{fx:'co'}),n7:N(7.5,8,{fx:'wc'}),n9:N(13,10.5),n10:N(13,8,{fx:'lav'}),n13:N(19,9,{fx:'sh'})};
+ const P=(a,b,size)=>({id:uid(),a,b,size});
+ return {id:uid(),name:'Sample layout',updated:Date.now(),edited:false,nodes,
+  pipes:[P('n1','n2',4),P('n2','n3',4),P('n3','n6',4),P('n6','n8',4),P('n8','n12',4),P('n12','n5',4),P('n6','n7',3),P('n8','n9',2),P('n9','n10',2),P('n12','n13',2)],
+  walls:[{id:uid(),x1:5.5,y1:5,x2:22,y2:5},{id:uid(),x1:22,y1:5,x2:22,y2:15},{id:uid(),x1:5.5,y1:5,x2:5.5,y2:15},{id:uid(),x1:16.5,y1:5,x2:16.5,y2:10}],
+  texts:[{id:uid(),x:11,y:14.3,t:'BATHROOM'},{id:uid(),x:19.25,y:14.3,t:'SHOWER'}],
+  view:'ground',wall:{kind:'wall',nodes:{w1:N(1,-1.5,{fx:'lav'}),w2:N(3.5,-1.5),w3:N(3.5,-7),w4:N(3.5,1),w5:N(8,1)},
+   pipes:[P('w1','w2',1.5),P('w2','w3',2),P('w2','w4',2),P('w4','w5',2)],walls:[],texts:[{id:uid(),x:3.5,y:-7.6,t:'VENT UP'}]}};
+}
+const emptySheet=()=>({kind:'wall',nodes:{},pipes:[],walls:[],texts:[]});
+function ensure(d){if(!d.wall||!valid(d.wall)) d.wall=emptySheet();d.wall.kind='wall';delete d.kind;if(d.view!=='wall') d.view='ground';return d}
+function blank(name){return {id:uid(),name,updated:Date.now(),edited:true,nodes:{},pipes:[],walls:[],texts:[],view:'ground',wall:emptySheet()}}
+function valid(d){return d&&typeof d==='object'&&d.nodes&&typeof d.nodes==='object'&&Array.isArray(d.pipes)&&Array.isArray(d.walls)&&Array.isArray(d.texts)}
+function loadLocal(){
+ try{const s=JSON.parse(localStorage.getItem(LS));if(s&&s.drawings&&Object.keys(s.drawings).length){store=s}}catch(e){}
+ if(!store){const d=sample();store={cur:d.id,drawings:{[d.id]:d},del:[],settings:{}}}
+ store.del=store.del||[];
+ for(const k in store.drawings){if(!valid(store.drawings[k])) delete store.drawings[k];else ensure(store.drawings[k])}
+ if(!store.drawings[store.cur]){const k=Object.keys(store.drawings)[0];if(k) store.cur=k;else{const d=blank('Layout 1');store.drawings[d.id]=d;store.cur=d.id}}
+ store.settings=Object.assign({theme:'paper',fit:true,lens:false,stick:10,size:4,tool:'pipe',fx:'co',turn90:'45s',qlen:true,live:true,ltab:'list'},store.settings);
+}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){}}
+loadLocal();
+const S=store.settings;
+const DR=()=>store.drawings[store.cur];
+const D=()=>{const r=DR();return r.view==='wall'?r.wall:r};
+const isWall=(d=D())=>d.kind==='wall';
+
+/* ---------- account sync (claude db) ---------- */
+let DBC=null,syncT=0,flushing=false;const dirty=new Set();
+function queueSync(id){dirty.add(id);clearTimeout(syncT);syncT=setTimeout(flush,1200)}
+async function flush(){
+ if(!DBC||flushing) return;flushing=true;
+ try{for(const id of [...dirty]){dirty.delete(id);const d=store.drawings[id];
+   if(!d){await DBC.doc(id).delete().catch(()=>{});continue}
+   if(!d.edited) continue;
+   await DBC.doc(id).set({name:String(d.name),updated:d.updated,data:JSON.stringify(d)});}
+ }catch(e){}
+ flushing=false;if(dirty.size) syncT=setTimeout(flush,2500);
+}
+(async()=>{try{
+ if(!window.claude||!window.claude.use) return;
+ const user=await window.claude.use('user'),db=await window.claude.use('db');if(!user||!db) return;
+ const me=await user.id();if(!me) return;
+ const col=db.collection('data/users/'+me);
+ const snap=await Promise.race([col.get(),new Promise((_,r)=>setTimeout(()=>r(new Error('slow')),15000))]);
+ const remote={};let got=false;
+ for(const ds of snap.docs){const b=ds.data();if(!b||typeof b.data!=='string') continue;let d;try{d=JSON.parse(b.data)}catch(e){continue}
+  if(!valid(d)) continue;ensure(d);d.id=ds.id;remote[ds.id]=d;
+  if(store.del.includes(ds.id)){dirty.add(ds.id);continue}
+  const l=store.drawings[ds.id];if(!l||num(d.updated)>num(l.updated)){store.drawings[ds.id]=d;got=true}}
+ for(const k in store.drawings){const d=store.drawings[k];if(d.edited&&(!remote[k]||num(d.updated)>num(remote[k].updated))) dirty.add(k)}
+ const curD=DR();
+ if(curD&&!curD.edited&&Object.keys(remote).length){const newest=Object.values(store.drawings).filter(d=>d.edited).sort((a,b)=>b.updated-a.updated)[0];if(newest){store.cur=newest.id;got=true}}
+ DBC=col;store.del=store.del.filter(id=>dirty.has(id));
+ if(got){saveLocal();hist=[];redoS=[];resetRun();fitView();render()}
+ flush();
+}catch(e){}})();
+
+/* ---------- undo ---------- */
+let hist=[],redoS=[];
+function snapshot(){hist.push(JSON.stringify(DR()));if(hist.length>100) hist.shift();redoS=[]}
+function changed(){const d=DR();d.updated=Date.now();d.edited=true;saveLocal();queueSync(d.id);render()}
+function restore(j){const v=DR().view;store.drawings[store.cur]=ensure(JSON.parse(j));DR().view=v}
+function undo(){if(S.tool==='free'&&sketch.length){sketch.pop();render();return}if(!hist.length) return;redoS.push(JSON.stringify(DR()));restore(hist.pop());resetRun();changed()}
+function redo(){if(!redoS.length) return;hist.push(JSON.stringify(DR()));restore(redoS.pop());resetRun();changed()}
+
+/* ---------- graph ---------- */
+function graph(d=D()){
+ const g={};for(const id in d.nodes) g[id]=[];
+ for(const p of d.pipes){const a=d.nodes[p.a],b=d.nodes[p.b];if(!a||!b) continue;
+  g[p.a].push({p,o:p.b,dir:dirOf(a,b)});g[p.b].push({p,o:p.a,dir:dirOf(b,a)})}
+ return g;
+}
+const plen=(p,d=D())=>p.len!=null?num(p.len):dist(d.nodes[p.a],d.nodes[p.b]);
+
+/* fittings at a node */
+const isV=a=>adiff(a,90)<1||adiff(a,270)<1;
+const T90=()=>S.turn90==='short'?'short':'45s'; // no long sweeps, per Jordan
+function elbowType(n,e,d){ // '45s' (45 + street 45), 'short' or 'ls'
+ if(n.ov==='45s'||n.ov==='short') return n.ov;
+ if(isWall(d)){const v=e.find(x=>isV(x.dir));if(v&&adiff(v.dir,90)<1) return 'short'} // drop going down = horizontal to vertical
+ return T90();
+}
+function branchType(n,r,d){ // 'combo' or 'santee'
+ if(n.ov==='combo'||n.ov==='santee'||n.ov==='wye45') return n.ov;
+ if(isWall(d)&&isV(r.run[0].dir)) return 'santee'; // horizontal into vertical
+ return 'wye45';
+}
+function bends(dev,s,ov){
+ const out=[];let r=Math.round(dev/22.5)*22.5;
+ for(const b of [90,45,22.5]) while(r>=b-0.01){r-=b;out.push(...(b===90?(ov==='short'?[`${inch(s)} 90 (short)`]:ov==='ls'?[`${inch(s)} LS 90`]:[`${inch(s)} 45`,`${inch(s)} street 45`]):[b===45?`${inch(s)} 45`:`${inch(s)} 22-1/2`]))}
+ return out;
+}
+function fxItems(fx,s,deg,wall,n={}){
+ if(!deg) return [];
+ if(fx==='bwv'){const o=[`${inch(s)} backwater valve, ${n.bwv==='no'?'normally open':'normally closed'}`];if(n.box!=null?n.box:!wall) o.push(`${inch(s)} backwater access box`);return o}
+ if(wall) switch(fx){
+  case 'lav':case 'ks':return [`${inch(s)} trap adapter`];
+  case 'wm':return [`${inch(s)} washer box`];
+  case 'stack':return [];
+ }
+ switch(fx){
+  case 'co':return [deg>=2?`${inch(s)} cleanout tee`:`${inch(s)} cleanout adapter + plug`];
+  case 'wc':return [`${inch(s)} 90 (riser up)`,`${s===4?'4x3':inch(s)} closet flange`];
+  case 'lav':case 'ks':case 'wm':return [`${inch(s)} 90 (stub up)`];
+  case 'sh':case 'tub':return [`${inch(s)} p-trap`];
+  case 'fd':return [`${inch(s)} p-trap`,`${inch(s)} floor drain`];
+  case 'stack':return [`${inch(s)} 90 (riser up)`];
+ }
+ return [];
+}
+function nodeKind(id,g){ // what choices this node offers
+ const e=g[id]||[];
+ if(e.length===2){const dev=snap22(180-adiff(e[0].dir,e[1].dir));if(Math.abs(dev-90)<1) return 'elbow90'}
+ if(e.length===3){const r=runOf(e);if(r&&r.a===90) return 'branch90'}
+ return '';
+}
+function runOf(e){
+ let best=null;for(let i=0;i<3;i++)for(let j=i+1;j<3;j++){const o=adiff(e[i].dir,e[j].dir);if(!best||o>best.o) best={o,i,j}}
+ const k=3-best.i-best.j,run=[e[best.i],e[best.j]],br=e[k];
+ return {straight:best.o>179,run,br,a:snap22(Math.min(adiff(br.dir,run[0].dir),adiff(br.dir,run[1].dir)))};
+}
+function fittingsAt(id,g,d=D()){
+ const n=d.nodes[id],e=g[id]||[],out=[];
+ const sz=e.length?Math.max(...e.map(x=>num(x.p.size))):S.size;
+ if(e.length===2){
+  const dev=snap22(180-adiff(e[0].dir,e[1].dir)),s1=e[0].p.size,s2=e[1].p.size,big=Math.max(s1,s2),sm=Math.min(s1,s2);
+  if(dev>1) out.push(...bends(dev,big,elbowType(n,e,d)));
+  if(s1!==s2) out.push(`${frac(big)}x${frac(sm)} reducer`);
+ }else if(e.length===3){
+  const r=runOf(e),rs=Math.max(r.run[0].p.size,r.run[1].p.size),bs=r.br.p.size;
+  const pre=bs===rs?inch(rs):`${frac(rs)}x${frac(bs)}`;
+  if(!r.straight) out.push(...ysplit(e));
+  else if(r.a===90){const bt=branchType(n,r,d);out.push(...(bt==='santee'?[`${pre} san tee`]:bt==='wye45'?[`${pre} wye`,`${inch(bs)} street 45`]:[`${pre} combo (wye + 1/8 bend)`]))}
+  else if(r.a===45) out.push(`${pre} wye`);
+  else out.push(`${pre} wye`,`${inch(bs)} 22-1/2`);
+  if(r.run[0].p.size!==r.run[1].p.size) out.push(`${frac(rs)}x${frac(Math.min(r.run[0].p.size,r.run[1].p.size))} reducer`);
+ }else if(e.length>=4) out.push(`${inch(sz)} double wye / cross (check)`);
+ if(n.fx) out.push(...fxItems(n.fx,sz,e.length,isWall(d),n));
+ return out;
+}
+/* Y split: three pipes where none run straight through. Try each pipe as the one coming in;
+   the other two leave as the wye's straight outlet (bent as needed) and its 45 branch. */
+function ysplit(e){
+ let best=null;
+ for(let i=0;i<3;i++){const cont=norm(e[i].dir+180),o=[0,1,2].filter(x=>x!==i).map(x=>({x:e[x],a:snap22(adiff(e[x].dir,cont))})).sort((p,q)=>p.a-q.a);
+  const rl=o[0],br=o[1],ab=br.a,rs=Math.max(e[i].p.size,rl.x.p.size),bs=br.x.p.size,pre=bs===rs?inch(rs):`${frac(rs)}x${frac(bs)}`;
+  if(ab<45||ab>90+rl.a+0.1) continue;
+  const it=[];
+  it.push(`${pre} wye`);if(ab>45.1){const bb=bends(ab-45,bs,'45s');if(Math.abs(ab-90)<1) bb[0]=`${inch(bs)} street 45`;it.push(...bb)}
+  if(rl.a>0.1) it.push(...bends(rl.a,rl.x.p.size,T90()));
+  if(e[i].p.size!==rl.x.p.size) it.push(`${frac(rs)}x${frac(Math.min(e[i].p.size,rl.x.p.size))} reducer`);
+  if(!best||it.length<best.length) best=it}
+ return best||[`${inch(Math.max(...e.map(x=>x.p.size)))} wye (check angles)`];
+}
+/* runs: straight same-size pipe joined through points with no fitting */
+const CAT={s:{ft:3,name:'Short'},m:{ft:5,name:'Medium'},l:{ft:10,name:'Long'}};
+const catOf=ft=>ft<=4?'s':ft<=7.5?'m':'l';
+function runs(d=D(),g=graph(d)){
+ const seen=new Set(),out=[];
+ const through=(nid,p)=>{const e=g[nid]||[];if(e.length!==2||d.nodes[nid].fx) return null;const o=e.find(x=>x.p!==p);if(!o||o.p.size!==p.size||adiff(e[0].dir,e[1].dir)<179) return null;return o};
+ for(const p of d.pipes){if(seen.has(p.id)||!d.nodes[p.a]||!d.nodes[p.b]) continue;
+  const ps=[p];seen.add(p.id);
+  for(const end of [p.a,p.b]){let cp=p,nid=end,o;while((o=through(nid,cp))&&!seen.has(o.p.id)){ps.push(o.p);seen.add(o.p.id);cp=o.p;nid=o.o}}
+  const drawn=ps.reduce((t,q)=>t+dist(d.nodes[q.a],d.nodes[q.b]),0),typed=ps.some(q=>q.len!=null);
+  const cat=(ps.find(q=>q.cat&&CAT[q.cat])||{}).cat||catOf(drawn);
+  let ft;if(typed) ft=ps.reduce((t,q)=>t+plen(q,d),0);else if(!S.qlen) ft=drawn;else ft=cat==='l'&&drawn>15&&!ps.some(q=>q.cat)?Math.ceil(drawn/10)*10:CAT[cat].ft;
+  out.push({ps,size:p.size,drawn,typed,cat,ft})}
+ return out;
+}
+function materials(d=D()){
+ const g=graph(d),fit={},pipe={};
+ for(const id in d.nodes) for(const t of fittingsAt(id,g,d)) fit[t]=(fit[t]||0)+1;
+ for(const r of runs(d,g)) pipe[r.size]=(pipe[r.size]||0)+r.ft;
+ if(!isWall(d)) for(const id in d.nodes){const n=d.nodes[id],e=g[id]||[];if(RISER.includes(n.fx)&&e.length){const sz=Math.max(...e.map(x=>num(x.p.size)));pipe[sz]=(pipe[sz]||0)+RISER_FT}} // riser pipe off each 90
+ const sizeOf=t=>parseFloat(t.replace('1-1/2','1.5'))||0;
+ const fl=Object.entries(fit).sort((a,b)=>sizeOf(b[0])-sizeOf(a[0])||a[0].localeCompare(b[0]));
+ const pl=Object.entries(pipe).map(([s,ft])=>[Number(s),ft]).sort((a,b)=>b[0]-a[0]);
+ return {fl,pl,count:fl.reduce((a,x)=>a+x[1],0)};
+}
+
+function matsJob(dr=DR()){
+ const a=materials(dr),b=materials(dr.wall),fit={},pipe={};
+ for(const [t,c] of [...a.fl,...b.fl]) fit[t]=(fit[t]||0)+c;
+ for(const [sz,ft] of [...a.pl,...b.pl]) pipe[sz]=(pipe[sz]||0)+ft;
+ const sizeOf=t=>parseFloat(t.replace('1-1/2','1.5'))||0;
+ const fl=Object.entries(fit).sort((x,y)=>sizeOf(y[0])-sizeOf(x[0])||x[0].localeCompare(y[0]));
+ const pl=Object.entries(pipe).map(([s,ft])=>[Number(s),ft]).sort((x,y)=>y[0]-x[0]);
+ return {fl,pl,count:fl.reduce((t,x)=>t+x[1],0)};
+}
+/* ---------- code check: 2021 Michigan Plumbing Code (2021 IPC + Michigan rules) ---------- */
+const ARM={1.25:5,1.5:6,2:8,3:12,4:16}; // Table 909.1 trap to vent
+const DFU={lav:1,ks:2,sh:2,tub:2,fd:2,wm:2,wc:3}; // Table 709.1 (private)
+const BRANCH={1.5:3,2:6,3:20,4:160}; // Table 710.1(2) horizontal fixture branch
+const BDRAIN={1.5:3,2:21,3:36,4:180}; // Table 710.1(1) building drain at minimum slope
+const RIM={lav:32,ks:36,wm:42}; // flood rim guesses, inches above floor
+const TRAPMIN={wm:2,fd:2,wc:3}; // Table 709.1
+const FXN={lav:'Lav',ks:'Sink',sh:'Shower',tub:'Tub',fd:'Floor drain',wm:'Washer',wc:'Toilet'};
+const fxName=(n)=>n.label||FXN[n.fx]||FX[n.fx]||'Fixture';
+const isUp=x=>adiff(x.dir,270)<1,isDown=x=>adiff(x.dir,90)<1;
+function outletOf(d,g){ // open end (no fixture) on the biggest pipe = where it leaves; else a cleanout at an end
+ let best=null;
+ for(const id in d.nodes){const e=g[id]||[];if(e.length!==1||d.nodes[id].fx) continue;const s=num(e[0].p.size);if(!best||s>best.s) best={id,s}}
+ if(best) return best.id;
+ const stacks=Object.keys(d.nodes).filter(id=>d.nodes[id].fx==='stack'),ds=stacks.length?dijkstra(d,g,stacks):{};
+ for(const id in d.nodes){const e=g[id]||[];if(e.length!==1||d.nodes[id].fx!=='co') continue;const s=num(e[0].p.size),far=ds[id]||0;
+  if(!best||s>best.s||(s===best.s&&far>best.far)) best={id,s,far}}
+ return best?best.id:null;
+}
+function dijkstra(d,g,srcs){
+ const D={},done=new Set();for(const s of srcs) D[s]=0;
+ for(;;){let u=null;for(const k in D) if(!done.has(k)&&(u==null||D[k]<D[u])) u=k;if(u==null) break;done.add(u);
+  for(const x of g[u]||[]){const nd=D[u]+plen(x.p,d);if(D[x.o]==null||nd<D[x.o]) D[x.o]=nd}}
+ return D;
+}
+function beyond(d,g,from,x,test){ // walk away from `from` along pipe x; true if any node passes test
+ const seen=new Set([from]),st=[x.o];
+ while(st.length){const n=st.pop();if(seen.has(n)) continue;seen.add(n);if(test(d.nodes[n],n)) return true;for(const y of g[n]||[]) if(!seen.has(y.o)) st.push(y.o)}
+ return false;
+}
+const hasFx=nd=>nd&&nd.fx&&DFU[nd.fx]!=null;
+function deadEndStack(d,g,from,x){ // ground: a short dead-end line to a Stack riser = a vent
+ let prev=from,cur=x;for(let i=0;i<50;i++){const n=d.nodes[cur.o];if(n.fx==='stack') return true;if(n.fx) return false;const e=(g[cur.o]||[]).filter(y=>y.o!==prev);if(e.length!==1) return false;prev=cur.o;cur=e[0]}
+ return false;
+}
+/* follow a trap arm from the fixture until it reaches a vent, drops, or ties into another line */
+function armWalk(d,g,fid){
+ const wall=isWall(d),e0=g[fid]||[];if(e0.length!==1) return null;
+ let cur=e0[0],n=fid,L=0,sp=0;const size=num(cur.p.size);
+ if(wall&&d.nodes[fid].fx==='wm') while(isDown(cur)){sp+=plen(cur.p,d);const em=(g[cur.o]||[]).filter(y=>y.p!==cur.p);n=cur.o;if(em.length!==1){return {size,L:0,k:'end',at:n,sp}}cur=em[0]} // washer box: drop down the standpipe to the trap
+ const fy=d.nodes[n].y;
+ for(let i=0;i<100;i++){
+  if(wall&&isDown(cur)) return {sp,size,L,k:'drop',at:n};
+  if(wall&&isUp(cur)) return {sp,size,L,k:'uphill',at:n};
+  L+=plen(cur.p,d);const m=cur.o,mn=d.nodes[m],em=(g[m]||[]).filter(y=>y.p!==cur.p);
+  if(!wall&&mn.fx==='stack') return {sp,size,L,k:'vent',at:m,dy:0};
+  if(!em.length) return {sp,size,L,k:'end',at:m};
+  if(hasFx(mn)) return {sp,size,L,k:'join',at:m};
+  if(em.length===1){n=m;cur=em[0];continue}
+  if(wall){if(em.some(isUp)) return {sp,size,L,k:'vent',at:m,dy:mn.y-fy};return {sp,size,L,k:em.some(isDown)?'drain':'join',at:m}}
+  if(em.some(x=>deadEndStack(d,g,m,x))) return {sp,size,L,k:'vent',at:m,dy:0};
+  return {sp,size,L,k:'join',at:m};
+ }
+ return null;
+}
+function codeCheck(d){
+ const g=graph(d),wall=isWall(d),out=[];
+ const add=(lv,s,l,ref,at)=>out.push({lv,s,l,ref,at});
+ if(!d.pipes.length){return {items:[],outlet:null,empty:true}}
+ const nodes=Object.keys(d.nodes),fxs=nodes.filter(id=>d.nodes[id].fx&&(g[id]||[]).length);
+ const has=k=>fxs.some(id=>d.nodes[id].fx===k);
+ const sizes=[...new Set(d.pipes.map(p=>num(p.size)))].sort((a,b)=>a-b);
+ const big=s=>s>=3;
+ /* trap arms */
+ const armFx=wall?['lav','ks','wm']:['sh','tub','fd'];const noVent=[];
+ for(const id of fxs){const n=d.nodes[id];if(!armFx.includes(n.fx)) continue;const w=armWalk(d,g,id);if(!w) continue;
+  const mx=ARM[w.size]||ARM[1.5],nm=fxName(n),sz=inch(w.size);
+  if(n.fx==='wm'&&w.sp>0){if(w.sp<1.49||w.sp>3.51) add('bad',`Washer standpipe is ${fmtLen(w.sp)} tall`,'The standpipe has to rise 18 to 42 in above the trap weir.','802.4.3',id);else add('ok',`Washer standpipe ${fmtLen(w.sp)} (18 to 42 in)`,'The standpipe rises 18 to 42 in above the trap weir.','802.4.3',id)}
+  if(w.k==='vent'){
+   if(w.L>mx+0.01) add('bad',`${nm} trap is ${fmtLen(w.L)} from its vent. ${sz} max is ${mx}'`,`Move the vent closer or upsize the arm. A ${sz} trap arm can run ${mx} ft at ${w.size>=3?'1/8':'1/4'}" per ft.`,'Table 909.1',id);
+   else if(w.L<w.size*2/12) add('chk',`${nm} vent is closer than 2 pipe sizes to the trap`,`A vent can't sit within two pipe diameters of the trap weir.`,'909.3',id);
+   else add('ok',`${nm} trap to vent ${fmtLen(w.L)} (max ${mx}')`,`${sz} trap arm, ${mx} ft max at ${w.size>=3?'1/8':'1/4'}" per ft. Keep the vent fitting above the trap weir.`,'Table 909.1',id);
+   if(wall&&w.dy<-0.01) add('bad',`${nm} arm runs uphill to the vent`,`The arm has to fall toward the vent, never rise.`,'909.2',id);
+   else if(wall&&w.dy>w.size/12+0.01) add('bad',`${nm} arm falls ${fmtLen(w.dy)} before the vent`,`Total fall on a trap arm can't be more than one pipe size, or it siphons the trap.`,'909.2',id);
+  }else if(w.k==='drop') add('bad',`${nm} arm drops before it's vented`,`That works like an S-trap. Pick up the vent before the arm turns down.`,'909.2',w.at);
+  else if(w.k==='uphill') add('bad',`${nm} arm turns up before the vent`,`The arm has to fall toward the vent, never rise.`,'909.2',w.at);
+  else if(w.L>mx+0.01) add('bad',`${nm} arm runs ${fmtLen(w.L)} with no vent drawn. ${sz} max is ${mx}'`,`Vent it within ${mx} ft of the trap.${wall?'':' On Ground, draw vent risers with the Stack fixture so I can measure.'}`,'Table 909.1',id);
+  else noVent.push(`${nm} ${mx}' (${short(w.size)} arm)`);
+ }
+ if(noVent.length) add('info',`Vent within: ${[...new Set(noVent)].join(', ')}`,`No vent ${wall?'going up':'riser'} drawn on ${noVent.length>1?'these arms':'this arm'} before ${noVent.length>1?'they tie':'it ties'} in.${wall?'':' Draw vent risers with the Stack fixture and I\'ll measure them.'}`,'Table 909.1');
+ /* dry vent rise (wall) */
+ if(wall) for(const id of fxs){const n=d.nodes[id];if(!RIM[n.fx]) continue;const w=armWalk(d,g,id);if(!w||w.k!=='vent') continue;
+  const V=w.at,vy=d.nodes[V].y,need=(RIM[n.fx]+6)/12,seen=new Set([V]),st=(g[V]||[]).filter(isUp).map(x=>x.o);let bad=null;
+  while(st.length&&!bad){const u=st.pop();if(seen.has(u)) continue;seen.add(u);
+   for(const x of g[u]||[]){if(seen.has(x.o)) continue;const o=d.nodes[x.o];if(o.y>vy+0.01) continue;
+    if(!isV(x.dir)){if(beyond(d,g,u,x,nd=>hasFx(nd))) continue;const h=-Math.max(d.nodes[u].y,o.y);if(h<need-0.01){bad={at:u,h};break}}
+    st.push(x.o)}}
+  if(bad) add('bad',`${fxName(n)} vent goes flat at ${fmtLen(bad.h)}`,`A dry vent has to rise 6 in above the fixture's flood rim before it turns flat. I'm guessing the rim at ${RIM[n.fx]} in, so flat above about ${fmtLen(need)}.`,'905.4',bad.at);
+ }
+ /* fixture drain sizes */
+ for(const id of fxs){const n=d.nodes[id],need=TRAPMIN[n.fx];if(!need) continue;const s=Math.min(...(g[id]||[]).map(x=>num(x.p.size)));
+  if(s<need) add('bad',`${fxName(n)} on ${short(s)}. Needs ${short(need)} min`,n.fx==='wc'?'A toilet drain has to be 3" or bigger.':`A ${FXN[n.fx].toLowerCase()} needs a ${inch(need)} trap and drain.`,'Table 709.1',id)}
+ /* fittings */
+ let s90=[],v90=[];
+ for(const id of nodes){const n=d.nodes[id],e=g[id]||[];
+  if(e.length===2){const dev=snap22(180-adiff(e[0].dir,e[1].dir));if(Math.abs(dev-90)<1&&elbowType(n,e,d)==='short'){const s=Math.max(num(e[0].p.size),num(e[1].p.size));
+    if(!wall&&big(s)) s90.push(id);
+    if(wall&&big(s)){const up=e.find(isUp),fl=e.find(x=>!isV(x.dir));if(up&&fl&&beyond(d,g,id,up,nd=>hasFx(nd))) v90.push(id)}}}
+  if(e.length===3){const r=runOf(e);if(r.straight&&r.a===90&&branchType(n,r,d)==='santee'){
+    if(!wall) add('bad','San tee laid flat','A san tee is only for horizontal into vertical. Flat on the ground use a wye + street 45 or a combo.','Table 706.3',id);
+    else if(!isV(r.run[0].dir)){if(isUp(r.br)&&!beyond(d,g,id,r.br,nd=>hasFx(nd))) add('ok','San tee as a vent tee','Fine for a vent going up. Not allowed if drainage comes down into it.','Table 706.3',id);
+     else add('bad','San tee on a flat run','A san tee is only for horizontal into vertical. Use a wye + 45 or a combo here.','Table 706.3',id)}}}
+  if(e.length>=4) add('chk',`${e.length} pipes meet at one point`,'Check the double fitting is allowed here. Double san tees have limits for back-to-back fixtures.','706.3',id);
+ }
+ if(s90.length) add('bad',`Short 90 flat on 3" or 4"${s90.length>1?` (${s90.length})`:''}`,'A short (quarter bend) 90 horizontal to horizontal is only allowed on 2" and smaller fixture drains. Use a 45 + street 45 or a long sweep.','Table 706.3',s90[0]);
+ if(v90.length) add('bad',`Short 90 where a drain turns flat${v90.length>1?` (${v90.length})`:''}`,'Vertical to horizontal, a short 90 is only for 2" and smaller fixture drains. Use two 45s or a long sweep.','Table 706.3',v90[0]);
+ /* flow along the ground */
+ let outlet=null;
+ if(!wall){
+  outlet=outletOf(d,g);
+  if(outlet){
+   const par={},kids={},order=[outlet],seen=new Set([outlet]);
+   for(let i=0;i<order.length;i++){const u=order[i];for(const x of g[u]||[]) if(!seen.has(x.o)){seen.add(x.o);par[x.o]={n:u,p:x.p,dir:norm(x.dir+180)};(kids[u]=kids[u]||[]).push(x.o);order.push(x.o)}}
+   const load={},stk={};
+   for(let i=order.length-1;i>=0;i--){const u=order[i],nd=d.nodes[u];load[u]=(DFU[nd.fx]||0);stk[u]=nd.fx==='stack';for(const k of kids[u]||[]){load[u]+=load[k];stk[u]=stk[u]||stk[k]}}
+   const red=[],over=[],wcs=[],wye=[];
+   for(const u of order){if(u===outlet) continue;const dn=par[u],ds=num(dn.p.size);
+    for(const k of kids[u]||[]){const us=num(par[k].p.size);if(us>ds+0.01) red.push({at:u,us,ds})}
+    const lim=stk[u]?BDRAIN[ds]:BRANCH[ds];if(lim!=null&&load[u]>lim) over.push({at:u,ds,load:load[u],lim,drain:stk[u]});
+    if(d.nodes[u].fx==='wc'){let v=u;while(par[v]){if(num(par[v].p.size)<3){wcs.push({at:u,at2:par[v].n,s:num(par[v].p.size)});break}v=par[v].n}}
+    const e=g[u]||[];if(e.length===3){const r=runOf(e);if(r.straight&&r.a===45){const dnx=e.find(x=>x.o===dn.n);if(dnx===r.br) wye.push({at:u,k:'side'});else if(adiff(r.br.dir,dnx.dir)<90) wye.push({at:u,k:'back'})}}
+   }
+   const seenR=new Set();for(const r of red){const key=r.at;if(seenR.has(key)) continue;seenR.add(key);add('bad',`Goes from ${short(r.us)} down to ${short(r.ds)} with the flow`,'Drain pipe can\'t get smaller in the direction of flow (a 4x3 closet flange is fine).','704.2',r.at)}
+   const seenO=new Set();for(const o of over){const key=o.ds+'|'+o.drain;if(seenO.has(key)) continue;seenO.add(key);add('bad',`${short(o.ds)} carries ${o.load} DFU. Max ${o.lim}`,`${o.drain?`As a building drain at ${o.ds>=3?'1/8':'1/4'}" per ft`:'As a horizontal branch'}, ${inch(o.ds)} takes ${o.lim} DFU. I counted toilet 3, lav 1, sink, shower, tub, washer and floor drain 2 each.`,o.drain?'Table 710.1(1)':'Table 710.1(2)',o.at)}
+   for(const w of wcs) if(!out.some(x=>x.at===w.at&&x.ref==='Table 709.1')) add('bad',`Toilet drains through ${short(w.s)}`,'Every pipe a toilet drains through has to be 3" or bigger.','Table 710.1(1)',w.at2);
+   for(const w of wye) add('bad',w.k==='side'?'Flow leaves out the side of a wye':'Wye faces against the flow',w.k==='side'?'Two runs push into each other and out the branch. Turn it so the branch flows into the run.':'The branch has to enter pointing downstream, toward where the pipe leaves.','706.3',w.at);
+   const co=nodes.filter(id=>d.nodes[id].fx==='co'),dco=co.length?dijkstra(d,g,co):{};
+   if(dco[outlet]!=null&&dco[outlet]<=10) add('ok','Cleanout within 10 ft of where it leaves','Covers the building drain to sewer cleanout.','708.1.3',outlet);
+   else add('info','Cleanout where it leaves, or 10 ft upstream','If the end marked OUT goes to the sewer, put a cleanout at it or within 10 ft upstream.','708.1.3',outlet);
+   if(load[outlet]||kids[outlet]) add('info',`${load[outlet]} DFU counted on the main${stk[outlet]?' plus the stack':''}`,`From Table 709.1 using the fixtures drawn.${stk[outlet]?' I can\'t see what drains into a stack from above.':''}`,'Table 709.1');
+  }else add('info','No open end, so no flow checks','Leave the end that goes to the sewer or main open, or end it with a cleanout, and I\'ll check sizes, loads and wye direction along the flow.','');
+  /* cleanouts */
+  const co=nodes.filter(id=>d.nodes[id].fx==='co'),dco=co.length?dijkstra(d,g,co):{};
+  const turns=nodes.filter(id=>{const e=g[id]||[];if(e.length!==2||d.nodes[id].fx) return false;return snap22(180-adiff(e[0].dir,e[1].dir))>45.1});
+  const bare=turns.filter(id=>!(dco[id]<=40));
+  if(bare.length) add('chk',`${bare.length>1?bare.length+' turns':'Turn'} over 45° with no cleanout within 40 ft`,'Each change of direction over 45° needs a cleanout; one cleanout covers the turns within 40 ft after it. A removable trap or toilet can count as a cleanout.','708.1.4, 708.1.6',bare[0]);
+  const dfar=co.length?dco:(outlet?dijkstra(d,g,[outlet]):{}),far=nodes.filter(id=>dfar[id]>100).sort((a,b)=>dfar[b]-dfar[a]);
+  const tot=d.pipes.reduce((t,p)=>t+plen(p,d),0);
+  if(far.length||(!co.length&&tot>100)) add('chk','Over 100 ft from a cleanout','Horizontal drains need a cleanout at least every 100 ft.','708.1.1',far[0]);
+  if(co.length) add('info','18 in clear in front of cleanouts','Keep 18 in of clear space in front of each cleanout opening.','708.1.10');
+  /* stacks */
+  for(const id of fxs){if(d.nodes[id].fx!=='stack') continue;const e=g[id]||[];if(!e.length) continue;const D=num(e[0].p.size),need=10*D/12;
+   let prev=id,cur=e[0],L=0;for(let i=0;i<50;i++){L+=plen(cur.p,d);const em=(g[cur.o]||[]).filter(y=>y.o!==prev);if(em.length!==1||d.nodes[cur.o].fx) {if(em.length>=2&&L<need-0.01) add('chk',`Branch ties in ${fmtLen(L)} from the stack`,`If the stack carries fixtures above, keep branches at least ${fmtLen(need)} (10 × ${inch(D)}) downstream of its base.`,'704.3',cur.o);break}prev=cur.o;cur=em[0]}}
+  if(has('stack')) add('info','Stacks: fixtures above aren\'t counted','I can\'t see what drains into a stack from upstairs, so loads only count what\'s drawn here.','');
+  if(has('wc')) add('info','Toilet: needs a vent, no distance limit','Toilets are self-siphoning, so there\'s no max distance to the vent, but they still need one.','909.1');
+  if(['lav','ks','wm'].some(has)) add('info','Lav, sink and washer vents are in the wall','Their traps sit above the floor. Draw the Wall layout and I\'ll check the trap to vent distance.','Table 909.1');
+  for(const id of fxs){const n=d.nodes[id];if(n.fx!=='bwv') continue;
+   if(n.box===false) add('chk','Backwater valve has no access box','Plan how you\'ll reach the valve to service it.','',id);
+   add('info','Backwater valve: check the city\'s rules','Michigan\'s rules leave out IPC 715.1 to 715.4, so where one is required comes from the city. Only fixtures below the street manhole should drain through it.','Michigan Part 7');break}
+ }else{
+  if(has('wm')&&!out.some(x=>x.ref==='802.4.3')) add('info','Washer standpipe 18 to 42 in above the trap','The standpipe rises 18 to 42 in above the trap weir. 2" trap and drain.','802.4.3');
+  if(has('lav')||has('ks')) add('info','Outlet to trap: 24 in down, 30 in over max','Michigan limits the fixture outlet to trap weir at 24 in vertical and 30 in horizontal.','Michigan 1002.1');
+  if(d.pipes.some(p=>{const a=d.nodes[p.a],b=d.nodes[p.b];return a&&b&&isV(dirOf(a,b))&&Math.min(a.y,b.y)<-4}))
+   add('info','Vents: half the drain size, 1-1/4" min','Vents can\'t be smaller than half the drain they serve. Through the roof they end 12 in above it, and dry vents rise 6 in above the flood rim before going flat.','906.2, 903.1.1, 905.4');
+ }
+ /* fall */
+ const sm=sizes.filter(s=>s<3).map(short),bg=sizes.filter(big).map(short);
+ add('info',`Fall: ${[sm.length?`1/4" per ft on ${sm.join(', ')}`:'',bg.length?`1/8" per ft on ${bg.join(', ')}`:''].filter(Boolean).join('; ')}`,'Minimum slope for horizontal drains: 1/4" per ft up to 2-1/2", 1/8" per ft for 3" to 6". I can\'t see the real fall from the drawing.','Table 704.1');
+ const rank={bad:0,chk:1,ok:2,info:3};out.sort((a,b)=>rank[a.lv]-rank[b.lv]);
+ return {items:out,outlet};
+}
+const CODE_BASIS='Based on the 2021 Michigan Plumbing Code (the 2021 IPC with Michigan\'s changes), in effect since March 12, 2024. These are reminders and flags, not a pass or fail. Confirm with your local inspector.';
+const CODE_MISS='I can\'t check from the drawing: the real fall, vent sizes and roof terminals, what drains into stacks from upstairs, shared venting (wet or common vents), pipe material and joints, and local rules.';
+const LVI={bad:'⚠',chk:'?',ok:'✓',info:'•'};
+function codeLiveHTML(d){
+ const r=codeCheck(d);if(r.empty) return '<div><em>Draw some pipe and the code check shows up here.</em></div>';
+ return r.items.map(it=>`<div class="ci ${it.lv}"${it.at?` data-at="${esc(it.at)}"`:''}><b>${LVI[it.lv]}</b><span>${esc(it.s)}</span></div>`).join('')+`<div class="cb">2021 Michigan code · confirm with inspector</div>`;
+}
+function codeCount(d){const r=codeCheck(d);return r.items.filter(x=>x.lv==='bad'||x.lv==='chk').length}
+function focusAt(id){const d=D(),n=d.nodes[id];if(!n) return;const r=cv.getBoundingClientRect();V.ox=r.width/2-n.x*V.s;V.oy=r.height*0.38-n.y*V.s;sel={t:'node',id};render()}
+let codeTab=null;
+function codeSheet(){
+ const dr=DR(),tab=codeTab||dr.view,d=tab==='wall'?dr.wall:dr,r=codeCheck(d);
+ const grp=(t,lv)=>{const its=r.items.filter(x=>lv.includes(x.lv));if(!its.length) return '';return `<h3>${t}</h3>`+its.map(it=>`<div class="cr ${it.lv}"${it.at?` data-at="${esc(it.at)}"`:''}><b>${LVI[it.lv]}</b><div><strong>${esc(it.s)}</strong><p>${esc(it.l)}${it.ref?` <em>${esc(it.ref)}</em>`:''}</p></div></div>`).join('')};
+ openSheet(head('Code check')+
+  `<div class="row">${[['ground','Ground'],['wall','Wall']].map(([k,t])=>`<button class="chip ${tab===k?'on':''}" data-ct="${k}">${t}</button>`).join('')}</div>`+
+  `<p>${CODE_BASIS}</p>`+
+  (r.empty?'<p>Nothing drawn on this layout yet.</p>':grp('Look at these',['bad','chk'])+grp('Looks right',['ok'])+grp('Always check',['info'])+`<h3>Not checked</h3><p>${CODE_MISS}</p>`),
+ el=>{
+  el.querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>{codeTab=b.dataset.ct;codeSheet()});
+  el.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{const id=b.dataset.at;closeSheet();if(DR().view!==tab){DR().view=tab;saveLocal();resetRun()}focusAt(id)});
+ });
+}
+
+/* ---------- view ---------- */
+const V={s:28,ox:30,oy:30};
+const W2S=(x,y)=>({x:V.ox+x*V.s,y:V.oy+y*V.s});
+const S2W=(x,y)=>({x:(x-V.ox)/V.s,y:(y-V.oy)/V.s});
+function bounds(d=D()){
+ const xs=[],ys=[];
+ for(const id in d.nodes){xs.push(num(d.nodes[id].x));ys.push(num(d.nodes[id].y))}
+ for(const w of d.walls){xs.push(num(w.x1),num(w.x2));ys.push(num(w.y1),num(w.y2))}
+ for(const t of d.texts){xs.push(num(t.x));ys.push(num(t.y))}
+ if(!xs.length) return null;
+ if(isWall(d)) ys.push(0);
+ return {x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys)};
+}
+function fitView(){
+ const r=cv.getBoundingClientRect(),b=bounds();
+ if(!b){V.s=28;V.ox=r.width/2;V.oy=isWall()?r.height*0.7:r.height/2;return}
+ const top=58,bw=Math.max(4,b.x1-b.x0),bh=Math.max(4,b.y1-b.y0),ah=r.height-top-Math.max(60,S.live?($('#live').offsetHeight||0)+20:60),d=D(),g=graph(d);
+ const lab=[];if(S.fit) for(const id in d.nodes){const it=fittingsAt(id,g,d);if(it.length){const n=d.nodes[id];let ax=0;for(const q of g[id]) ax+=Math.cos(rad(q.dir));lab.push([n,Math.max(...it.map(t=>t.length)),n.fx&&Math.abs(ax)>0.3?(ax>0?-1:1):0])}}
+ const base=r.width-40-(isWall(d)?28:0);let L=0,Rm=0;
+ for(let i=0;i<4;i++){const s=clamp(Math.min(Math.max(60,base-L-Rm)/bw,ah/bh),6,70),k=clamp(s/28,.55,1.6);L=0;Rm=0;
+  for(const [n,c,sd] of lab){const w=c*6.6*k+20*k,dl=(n.x-b.x0)*s,dr=(b.x1-n.x)*s;
+   if(sd<0) L=Math.max(L,w-dl);else if(sd>0) Rm=Math.max(Rm,w-dr);else{L=Math.max(L,w/2-dl);Rm=Math.max(Rm,w/2-dr)}}}
+ V.s=clamp(Math.min(Math.max(60,base-L-Rm)/bw,ah/bh),6,70);
+ V.ox=r.width-20-Rm-bw*V.s-((base-L-Rm)-bw*V.s)/2-b.x0*V.s;V.oy=top+(ah-bh*V.s)/2+14-b.y0*V.s;
+}
+function zoomAt(f,cx,cy){const w=S2W(cx,cy);V.s=clamp(V.s*f,4,160);V.ox=cx-w.x*V.s;V.oy=cy-w.y*V.s;req()}
+
+/* ---------- drawing state ---------- */
+let cur=null,wcur=null,prev=null,sel=null;
+let neatMode=false,ymode=false,sketch=[],skLive=null,rv=null,skMove=false;
+function resetRun(){cur=null;wcur=null;prev=null;sel=null;ymode=false}
+
+function allowedDirs(c,g){
+ const all=[...Array(16)].map((_,i)=>i*22.5),runSet=b=>[45,90,135,225,270,315].map(x=>norm(b+x));
+ if(c.y45!=null) return [45,135,225,315].map(x=>norm(c.y45+x));
+ if(c.kind==='pipe'){const p=D().pipes.find(p=>p.id===c.pipe);if(!p) return all;return runSet(dirOf(D().nodes[p.a],D().nodes[p.b]))}
+ if(c.kind==='node'){const e=g[c.node]||[];
+  if(e.length===1){const din=norm(e[0].dir+180);return [0,22.5,-22.5,45,-45,90,-90].map(x=>norm(din+x))}
+  if(e.length===2&&adiff(e[0].dir,e[1].dir)>179) return runSet(e[0].dir);
+  if(e.length>=2) return all.filter(a=>e.every(x=>adiff(a,x.dir)>30));}
+ return all;
+}
+function turnLabel(c,a,g){
+ if(c.kind==='node'){const e=g[c.node]||[];
+  if(e.length===1){const t=snap22(adiff(norm(e[0].dir+180),a));return t===0?'straight':t===22.5?'22½':String(t)}
+  if(e.length===2&&adiff(e[0].dir,e[1].dir)>179){const t=snap22(Math.min(adiff(a,e[0].dir),adiff(a,e[1].dir)));return t===90?(isWall()&&isV(e[0].dir)?'san tee':'wye + st 45'):'wye'}}
+ if(c.kind==='pipe'){const p=D().pipes.find(p=>p.id===c.pipe);if(p){const b=dirOf(D().nodes[p.a],D().nodes[p.b]);const t=snap22(Math.min(adiff(a,b),adiff(a,b+180)));return t===90?(isWall()&&isV(b)?'san tee':'wye + st 45'):'wye'}}
+ return '';
+}
+function nodeAt(px,py,R=22){let best=null,bd=R;const d=D();for(const id in d.nodes){const s=W2S(d.nodes[id].x,d.nodes[id].y),q=Math.hypot(s.x-px,s.y-py);if(q<bd){bd=q;best=id}}return best}
+function segHit(px,py,a,b){const A=W2S(a.x,a.y),B=W2S(b.x,b.y),vx=B.x-A.x,vy=B.y-A.y,L=vx*vx+vy*vy||1;let t=clamp(((px-A.x)*vx+(py-A.y)*vy)/L,0,1);return {t,d:Math.hypot(A.x+vx*t-px,A.y+vy*t-py)}}
+function pipeAt(px,py,R=16){let best=null;const d=D();for(const p of d.pipes){const a=d.nodes[p.a],b=d.nodes[p.b];if(!a||!b) continue;const h=segHit(px,py,a,b);if(h.d<R&&(!best||h.d<best.d)) best={p,t:h.t,d:h.d}}return best}
+function wallAt(px,py,R=14){let best=null;for(const w of D().walls){const h=segHit(px,py,{x:w.x1,y:w.y1},{x:w.x2,y:w.y2});if(h.d<R&&(!best||h.d<best.d)) best={w,d:h.d}}return best}
+function textAt(px,py){const d=D();for(const t of d.texts){const s=W2S(t.x,t.y),w=String(t.t).length*4.5*kf()+10;if(Math.abs(px-s.x)<w&&Math.abs(py-s.y+5)<14) return t}return null}
+const kf=()=>clamp(V.s/28,.55,1.6);
+const gsnap=v=>Math.round(v*2)/2;
+
+function resolveStart(px,py,rn=22,rp=16){
+ const d=D(),n=nodeAt(px,py,rn);
+ if(n) return {kind:'node',node:n,x:d.nodes[n].x,y:d.nodes[n].y,segs:0};
+ const h=pipeAt(px,py,rp);
+ if(h){const a=d.nodes[h.p.a],b=d.nodes[h.p.b],L=dist(a,b);let t=clamp(Math.round(h.t*L*2)/2/L,0,1);
+  if(t*L<0.25) return {kind:'node',node:h.p.a,x:a.x,y:a.y,segs:0};
+  if((1-t)*L<0.25) return {kind:'node',node:h.p.b,x:b.x,y:b.y,segs:0};
+  return {kind:'pipe',pipe:h.p.id,x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,segs:0}}
+ const w=S2W(px,py);return {kind:'free',x:gsnap(w.x),y:gsnap(w.y),segs:0};
+}
+function computeEnd(c,f){
+ const g=graph(),vx=f.x-c.x,vy=f.y-c.y;if(Math.hypot(vx,vy)<0.25) return null;
+ const fa=norm(Math.atan2(vy,vx)*180/Math.PI),dirs=allowedDirs(c,g);if(!dirs.length) return null;
+ let th=dirs[0];for(const a of dirs) if(adiff(a,fa)<adiff(th,fa)) th=a;
+ if(neatMode&&norm(th)%45>1){const d45=dirs.filter(a=>norm(a)%45<1);if(d45.length&&adiff(th,fa)>5){th=d45[0];for(const a of d45) if(adiff(a,fa)<adiff(th,fa)) th=a}} // sketch: 90s and 45s, 22½ only when drawn almost exactly
+ const ux=Math.cos(rad(th)),uy=Math.sin(rad(th)),proj=vx*ux+vy*uy;if(proj<0.2) return null;
+ const len=Math.max(0.5,Math.round(proj*2)/2);
+ let e={kind:'new',x:c.x+ux*len,y:c.y+uy*len,len,ang:th};
+ const tol=(neatMode?40:26)/V.s,d=D();let bd=tol;
+ for(const id in d.nodes){if(id===c.node) continue;const n=d.nodes[id],wx=n.x-c.x,wy=n.y-c.y,t=wx*ux+wy*uy,perp=Math.abs(wx*uy-wy*ux);
+  if(perp<0.06&&t>0.3&&Math.abs(t-proj)<bd){bd=Math.abs(t-proj);e={kind:'node',node:id,x:n.x,y:n.y,len:t,ang:th}}}
+ if(e.kind==='new') for(const p of d.pipes){if(p.id===c.pipe||p.a===c.node||p.b===c.node) continue;const A=d.nodes[p.a],B=d.nodes[p.b];if(!A||!B) continue;
+  const qx=B.x-A.x,qy=B.y-A.y,den=ux*qy-uy*qx;if(Math.abs(den)<1e-9) continue;const wx=A.x-c.x,wy=A.y-c.y,t=(wx*qy-wy*qx)/den,s=(wx*uy-wy*ux)/den;
+  if(t>0.3&&s>0.02&&s<0.98&&Math.abs(t-proj)<bd){bd=Math.abs(t-proj);e={kind:'pipe',pipe:p.id,x:c.x+ux*t,y:c.y+uy*t,len:t,ang:th}}}
+ return e;
+}
+function addNode(x,y,o={}){const id=uid();D().nodes[id]={x:Math.round(x*1000)/1000,y:Math.round(y*1000)/1000,...o};return id}
+function split(pid,x,y){
+ const d=D(),i=d.pipes.findIndex(p=>p.id===pid),p=d.pipes[i],n=addNode(x,y),A=d.nodes[p.a],B=d.nodes[p.b];
+ const q1={id:uid(),a:p.a,b:n,size:p.size},q2={id:uid(),a:n,b:p.b,size:p.size};if(p.sk!=null){q1.sk=p.sk;q2.sk=p.sk}
+ if(p.len!=null){const t=dist(A,{x,y})/(dist(A,B)||1);q1.len=Math.round(num(p.len)*t*12)/12;q2.len=Math.max(0,num(p.len)-q1.len)}
+ d.pipes.splice(i,1,q1,q2);return n;
+}
+function startNode(c){if(c.kind==='node') return c.node;if(c.kind==='pipe') return split(c.pipe,c.x,c.y);return addNode(c.x,c.y)}
+function commitPipe(c,e){
+ snapshot();const d=D(),a=startNode(c);
+ const b=e.kind==='node'?e.node:e.kind==='pipe'?split(e.pipe,e.x,e.y):addNode(e.x,e.y);
+ if(a!==b&&!d.pipes.some(p=>(p.a===a&&p.b===b)||(p.a===b&&p.b===a))) d.pipes.push({id:uid(),a,b,size:S.size});
+ if(c.y45!=null) ymode=false;
+ cur=e.kind==='new'?{kind:'node',node:b,x:d.nodes[b].x,y:d.nodes[b].y,segs:c.segs+1}:null;
+ if(!cur) toast('Tied in. Tap to start the next pipe.');
+ prev=null;changed();
+}
+function wallStart(px,py){
+ let best=null,bd=22;for(const w of D().walls) for(const [x,y] of [[w.x1,w.y1],[w.x2,w.y2]]){const s=W2S(x,y),q=Math.hypot(s.x-px,s.y-py);if(q<bd){bd=q;best={x,y}}}
+ if(best) return {...best,segs:0};const w=S2W(px,py);return {x:gsnap(w.x),y:gsnap(w.y),segs:0};
+}
+function wallEnd(c,f){
+ const vx=f.x-c.x,vy=f.y-c.y;if(Math.hypot(vx,vy)<0.25) return null;
+ const th=Math.round(norm(Math.atan2(vy,vx)*180/Math.PI)/45)*45,ux=Math.cos(rad(th)),uy=Math.sin(rad(th)),proj=vx*ux+vy*uy;if(proj<0.2) return null;
+ const len=Math.max(0.5,Math.round(proj*2)/2);return {x:c.x+ux*len,y:c.y+uy*len,len,ang:th};
+}
+function commitWall(c,e){snapshot();D().walls.push({id:uid(),x1:c.x,y1:c.y,x2:Math.round(e.x*1000)/1000,y2:Math.round(e.y*1000)/1000});wcur={x:e.x,y:e.y,segs:c.segs+1};prev=null;changed()}
+function placeFixture(px,py){
+ const d=D();snapshot();let id=nodeAt(px,py);
+ if(!id){const h=pipeAt(px,py);if(h){const a=d.nodes[h.p.a],b=d.nodes[h.p.b],L=dist(a,b),t=clamp(Math.round(h.t*L*2)/2/L,0.02,0.98);id=split(h.p.id,a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t)}}
+ if(!id){if(S.fx==='bwv'){hist.pop();toast('Tap on a pipe to put the valve in it');return}const w=S2W(px,py);id=addNode(gsnap(w.x),gsnap(w.y))}
+ d.nodes[id].fx=S.fx;changed();
+}
+function cleanNodes(){const d=D(),g=graph();for(const id in d.nodes) if(!g[id].length&&!d.nodes[id].fx) delete d.nodes[id]}
+function endRun(){cur=null;wcur=null;prev=null;render()}
+
+/* short fitting text for the drawing (the list keeps the full names) */
+function compact(items,sz){
+ const own=inch(sz)+' ';
+ let a=items.map(t=>{t=t.replace('backwater valve, normally open','BWV open').replace('backwater valve, normally closed','BWV closed').replace('backwater access box','BWV box')
+  .replace(' (wye + 1/8 bend)','').replace(' (riser up)',' up').replace(' (stub up)',' up').replace(' (short)',' short').replace('street 45','st 45').replace('closet flange','flange')
+  .replace('cleanout adapter + plug','CO + plug').replace('cleanout tee','CO tee').replace(' (check angles)','?').replace(' (check)','?');
+  return t.startsWith(own)?t.slice(own.length):t});
+ const out=[];for(let i=0;i<a.length;i++){if(a[i]==='45'&&a[i+1]&&a[i+1].startsWith('st 45')){out.push('45 + '+a[i+1]);i++}else out.push(a[i])}
+ return out.join(' · ').length<=24?[out.join(' · ')]:out;
+}
+/* ---------- freehand sketch -> neat pipe ---------- */
+function rdp(pts,tol){
+ if(pts.length<3) return pts.slice();
+ const a=pts[0],b=pts[pts.length-1];let mi=0,md=0;
+ for(let i=1;i<pts.length-1;i++){const q=pts[i],vx=b.x-a.x,vy=b.y-a.y,L=Math.hypot(vx,vy)||1e-9,dd=L<1e-6?dist(q,a):Math.abs((q.x-a.x)*vy-(q.y-a.y)*vx)/L;if(dd>md){md=dd;mi=i}}
+ if(md<=tol) return [a,b];
+ return [...rdp(pts.slice(0,mi+1),tol).slice(0,-1),...rdp(pts.slice(mi),tol)];
+}
+function lineX(p1,p2,p3,p4){const d1x=p2.x-p1.x,d1y=p2.y-p1.y,d2x=p4.x-p3.x,d2y=p4.y-p3.y,den=d1x*d2y-d1y*d2x;if(Math.abs(den)<1e-9) return null;const t=((p3.x-p1.x)*d2y-(p3.y-p1.y)*d2x)/den;return {x:p1.x+d1x*t,y:p1.y+d1y*t}}
+function cleanStroke(st){
+ let q=rdp(st,Math.max(10/V.s,0.2));const minL=Math.max(26/V.s,0.6);
+ for(let guard=0;guard<50;guard++){let done=true;
+  for(let i=0;i<q.length-1;i++){if(dist(q[i],q[i+1])>=minL) continue;done=false;
+   if(q.length<=2){return q}
+   if(i===0){q.splice(1,1)}else if(i+1===q.length-1){q.splice(i,1)}
+   else{const x=lineX(q[i-1],q[i],q[i+1],q[i+2]);if(x&&dist(x,q[i])<minL*3) q.splice(i,2,x);else q.splice(i+1,1)}
+   break}
+  if(done) break}
+ return q;
+}
+function corners(st,diag){ // sharp turns in a closed mark: a box has 4, a circle none
+ const sp=diag/12,r=[st[0]];let acc=0;
+ for(let i=1;i<st.length;i++){let a=r[r.length-1],b=st[i],dd=dist(a,b);while(dd>=sp){const t=sp/dd;a={x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};r.push(a);dd=dist(a,b)}}
+ const tr=[];for(let i=1;i<r.length-1;i++){let t=dirOf(r[i],r[i+1])-dirOf(r[i-1],r[i]);t=((t+540)%360)-180;tr.push(Math.abs(t))}
+ let n=0;for(let i=0;i<tr.length;i++){const w=tr[i]+(tr[i+1]||0);if(w>60){n++;i+=2}}
+ return n;
+}
+/* after a sketch: a sketched line that stops short of (or runs just past) another pipe gets joined to it */
+function joinEnds(d){
+ const R=Math.max(40/V.s,0.75);
+ for(let pass=0;pass<60;pass++){let changedAny=false;const g=graph(d);
+  for(const nid in d.nodes){const e=g[nid]||[];if(e.length!==1||d.nodes[nid].fx||!d.pipes.includes(e[0].p)||e[0].p.sk==null) continue;
+   const n=d.nodes[nid],o=d.nodes[e[0].o],ux=Math.cos(rad(e[0].dir+180)),uy=Math.sin(rad(e[0].dir+180)),back=dist(o,n);
+   let best=null;
+   for(const p of d.pipes){if(p.a===nid||p.b===nid) continue;const A=d.nodes[p.a],B=d.nodes[p.b];
+    for(const [mid,M] of [[p.a,A],[p.b,B]]){if(mid===e[0].o) continue;const wx=M.x-n.x,wy=M.y-n.y,t=wx*ux+wy*uy,perp=Math.abs(wx*uy-wy*ux),dd=Math.hypot(wx,wy);
+     if(dd<R&&(perp<0.35||dd<R*0.6)&&t>-back+0.3&&(!best||dd<best.dd)) best={k:'node',id:mid,dd}}
+    const qx=B.x-A.x,qy=B.y-A.y,den=ux*qy-uy*qx;if(Math.abs(den)<1e-9) continue;
+    const wx=A.x-n.x,wy=A.y-n.y,t=(wx*qy-wy*qx)/den,sp=(wx*uy-wy*ux)/den;
+    if(sp>0.03&&sp<0.97&&Math.abs(t)<R&&t>-back+0.3&&(!best||Math.abs(t)<best.dd)&&p.a!==e[0].o&&p.b!==e[0].o) best={k:'pipe',p,x:n.x+ux*t,y:n.y+uy*t,dd:Math.abs(t)}}
+   if(!best) continue;
+   const to=best.k==='node'?best.id:split(best.p.id,best.x,best.y);
+   const pe=e[0].p;if(pe.a===nid) pe.a=to;else pe.b=to;delete d.nodes[nid];
+   if(pe.a===pe.b||d.pipes.some(q=>q!==pe&&((q.a===pe.a&&q.b===pe.b)||(q.a===pe.b&&q.b===pe.a)))) d.pipes=d.pipes.filter(q=>q!==pe);
+   changedAny=true;break}
+  if(!changedAny) break}
+}
+/* sketch marks: X = reducer, circle = cleanout, box = backwater valve */
+function findMarks(strokes){
+ const info=strokes.map(st=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,L=0;st.forEach((q,i)=>{x0=Math.min(x0,q.x);y0=Math.min(y0,q.y);x1=Math.max(x1,q.x);y1=Math.max(y1,q.y);if(i)L+=dist(st[i-1],q)});
+  const diag=Math.hypot(x1-x0,y1-y0);return {st,diag,L,c:{x:(x0+x1)/2,y:(y0+y1)/2},small:diag*V.s<80,closed:dist(st[0],st[st.length-1])<Math.max(diag*0.35,14/V.s)&&L>diag*1.8}});
+ const marks=[],used=new Set();
+ info.forEach((f,i)=>{if(!f.small||!f.closed||f.diag*V.s<10) return;
+  used.add(i);marks.push({k:corners(f.st,f.diag)>=2?'bwv':'co',c:f.c})});
+ const straight=f=>{const q=rdp(f.st,f.diag*0.22);return q.length===2?q:null};
+ info.forEach((f,i)=>{if(used.has(i)||!f.small||f.closed) return;const a=straight(f);if(!a) return;
+  for(let j=i+1;j<info.length;j++){const g=info[j];if(used.has(j)||!g.small||g.closed) continue;const b=straight(g);if(!b) continue;
+   const x=lineX(a[0],a[1],b[0],b[1]);if(!x) continue;const on=(s,p)=>{const t=((p.x-s[0].x)*(s[1].x-s[0].x)+(p.y-s[0].y)*(s[1].y-s[0].y))/(dist(s[0],s[1])**2||1);return t>0.1&&t<0.9};
+   const ang=adiff(dirOf(a[0],a[1]),dirOf(b[0],b[1])),aa=Math.min(ang,180-ang);
+   if(on(a,x)&&on(b,x)&&aa>35){used.add(i);used.add(j);marks.push({k:'red',c:x});break}}});
+ return {marks,used};
+}
+function neaten(){
+ if(!sketch.length) return;
+ snapshot();const d=D(),made=[];neatMode=true;
+ const {marks,used}=findMarks(sketch);
+ for(const [si,st] of sketch.entries()){if(used.has(si)) continue;
+  const pts=cleanStroke(st);if(pts.length<2||dist(pts[0],pts[pts.length-1])<0.3&&pts.length<3) continue;
+  const s0=W2S(pts[0].x,pts[0].y);let c=resolveStart(s0.x,s0.y,40,34);const ids=[],mine=new Set();let lastAng=null,lastPipe=null;
+  for(let i=1;i<pts.length;i++){
+   let e=computeEnd(c,pts[i]);if(!e) continue;
+   if(i===pts.length-1&&e.kind==='new'){const rs=W2S(pts[i].x,pts[i].y),n=nodeAt(rs.x,rs.y,40);
+    if(n&&!mine.has(n)&&n!==c.node){const e2=computeEnd(c,d.nodes[n]);if(e2&&e2.kind==='node'&&e2.node===n) e=e2}
+    else{const h=pipeAt(rs.x,rs.y,34);if(h&&!ids.includes(h.p.id)){const A=d.nodes[h.p.a],B=d.nodes[h.p.b];const e2=computeEnd(c,{x:A.x+(B.x-A.x)*h.t,y:A.y+(B.y-A.y)*h.t});if(e2&&e2.kind==='pipe') e=e2}}}
+   const g=graph(d);
+   if(e.kind==='new'&&lastPipe&&lastAng!=null&&adiff(e.ang,lastAng)<1&&c.kind==='node'&&(g[c.node]||[]).length===1){const n=d.nodes[c.node];n.x=Math.round(e.x*1000)/1000;n.y=Math.round(e.y*1000)/1000;c={...c,x:n.x,y:n.y};continue}
+   const a=startNode(c);mine.add(a);
+   const b=e.kind==='node'?e.node:e.kind==='pipe'?split(e.pipe,e.x,e.y):addNode(e.x,e.y);mine.add(b);
+   if(a!==b&&!d.pipes.some(p=>(p.a===a&&p.b===b)||(p.a===b&&p.b===a))){const p={id:uid(),a,b,size:S.size,sk:si};d.pipes.push(p);ids.push(p.id);lastPipe=p}
+   lastAng=e.ang;
+   c={kind:'node',node:b,x:d.nodes[b].x,y:d.nodes[b].y,segs:1};
+   if(e.kind!=='new'&&i<pts.length-1){lastAng=null;lastPipe=null}
+  }
+  if(ids.length) made.push({si});
+ }
+ joinEnds(d);neatMode=false;
+ const red=new Set();let miss=0,hit=0;
+ for(const m of marks){const sc=W2S(m.c.x,m.c.y);let id=nodeAt(sc.x,sc.y,24);
+  if(!id){const h=pipeAt(sc.x,sc.y,30);if(h){const a=d.nodes[h.p.a],b=d.nodes[h.p.b],L=dist(a,b),t=clamp(Math.round(h.t*L*2)/2/L,0.02,0.98);id=split(h.p.id,a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t)}}
+  if(!id){miss++;continue}hit++;
+  if(m.k==='red') red.add(id);else d.nodes[id].fx=m.k}
+ sketch=[];cleanNodes();
+ const n=made.length;changed();
+ if(miss) toast(`${miss} mark${miss>1?'s were':' was'} not on a pipe, so I left ${miss>1?'them':'it'} out`);
+ if(!n){if(!hit&&!miss) toast('Could not make pipe from that. Try longer, straighter lines.');for(const p of d.pipes) delete p.sk;return}
+ startReview(made,red);
+}
+function startReview(made,red=new Set()){
+ const d=D(),g=graph(d),steps=[];
+ const groups=[];
+ made.forEach(m=>{ // split a sketched line into pieces at each reducer mark
+  const ps=d.pipes.filter(p=>p.sk===m.si),left=new Set(ps.map(p=>p.id));
+  while(left.size){const first=ps.find(p=>left.has(p.id)),grp=[first.id],stack=[first];left.delete(first.id);
+   while(stack.length){const p=stack.pop();for(const nid of [p.a,p.b]){if(red.has(nid)) continue;for(const q of ps) if(left.has(q.id)&&(q.a===nid||q.b===nid)){left.delete(q.id);grp.push(q.id);stack.push(q)}}}
+   groups.push({ids:grp,red:grp.some(id=>{const p=d.pipes.find(q=>q.id===id);return red.has(p.a)||red.has(p.b)})})}
+ });
+ groups.forEach(gp=>{const ids=gp.ids;
+  steps.push({t:'run',ids,red:gp.red,k:steps.filter(x=>x.t==='run').length+1});
+  const ends=new Set();for(const id of ids){const p=d.pipes.find(q=>q.id===id);for(const nid of [p.a,p.b]) if((g[nid]||[]).length===1) ends.add(nid)}
+  for(const nid of ends) steps.push({t:'end',id:nid,k:steps.filter(x=>x.t==='run').length});
+ });
+ for(const p of d.pipes) delete p.sk;
+ if(!steps.length) return;
+ rv={steps,i:0,runs:made.length};reviewStep();
+}
+function focusOn(xs,ys){const r=cv.getBoundingClientRect(),cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;V.ox=r.width/2-cx*V.s;V.oy=r.height*0.28-cy*V.s}
+function reviewStep(){
+ const d=D(),st=rv.steps[rv.i],last=rv.i===rv.steps.length-1,n=rv.steps.length;
+ let body='';
+ if(st.t==='run'){
+  const ps=st.ids.map(id=>d.pipes.find(p=>p.id===id)).filter(Boolean);if(!ps.length){rvNext();return}
+  const nodes=[...new Set(ps.flatMap(p=>[p.a,p.b]))];focusOn(nodes.map(id=>d.nodes[id].x),nodes.map(id=>d.nodes[id].y));
+  sel={t:'run',ids:st.ids};
+  const ln=ps.reduce((t,p)=>t+dist(d.nodes[p.a],d.nodes[p.b]),0),sz=ps[0].size,g=graph(d),fits={};
+  for(const id of nodes) for(const t of fittingsAt(id,g,d)) fits[t]=(fits[t]||0)+1;
+  body=`<h3>What size is this run?${st.red?' <span style="color:var(--red)">(one side of the ✕ reducer)</span>':''}</h3><div class="row">${SIZES.map(s=>`<button class="chip ${sz===s&&ps.every(p=>p.size===s)?'on':''}" data-rs="${s}">${short(s)}</button>`).join('')}</div>`+
+   `<p>About ${fmtLen(Math.round(ln*2)/2)} drawn. ${Object.keys(fits).length?'Fittings on it: <b>'+Object.entries(fits).map(([t,c])=>(c>1?c+' × ':'')+esc(t)).join(', ')+'</b>.':'No fittings on it.'}</p>`;
+ }else{
+  const nd=d.nodes[st.id];if(!nd){rvNext();return}
+  focusOn([nd.x],[nd.y]);sel={t:'node',id:st.id};
+  body=`<h3>What's at this end?</h3><div class="row"><button class="chip ${!nd.fx?'on':''}" data-ef="">Open end</button>${Object.entries(FX).filter(([k2])=>k2!=='bwv').map(([k2,v])=>`<button class="chip ${nd.fx===k2?'on':''}" data-ef="${k2}">${v}</button>`).join('')}</div>`;
+ }
+ openSheet(head(`Check what you sketched`)+`<p class="step">Step ${rv.i+1} of ${n} · ${st.t==='run'?'Run '+st.k:'End of run '+st.k}</p>`+body+
+  `<div class="row" style="margin-top:12px">${rv.i?'<button class="btn" id="rvb">Back</button>':''}<button class="btn pri" id="rvn">${last?'Done':'Next'}</button>${last?'':'<button class="btn" id="rvs">Skip the rest</button>'}</div>`,
+ el=>{
+  sheet.classList.add('rv');
+  el.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{snapshot();for(const id of st.ids){const p=d.pipes.find(q=>q.id===id);if(p) p.size=+b.dataset.rs}changed();reviewStep()});
+  el.querySelectorAll('[data-ef]').forEach(b=>b.onclick=()=>{snapshot();const nd=d.nodes[st.id];if(b.dataset.ef) nd.fx=b.dataset.ef;else{delete nd.fx;delete nd.label}changed();reviewStep()});
+  const bb=el.querySelector('#rvb');if(bb) bb.onclick=()=>{rv.i--;reviewStep()};
+  el.querySelector('#rvn').onclick=rvNext;
+  const sk=el.querySelector('#rvs');if(sk) sk.onclick=rvDone;
+ });
+ render();
+}
+function rvNext(){if(!rv) return;if(rv.i>=rv.steps.length-1){rvDone();return}rv.i++;reviewStep()}
+function rvDone(){closeSheet();fitView();render();toast('Sketch cleaned up. Tap anything in Edit to change it.')}
+
+/* ---------- render ---------- */
+function sym(fx,x,y,k,T){
+ const u=k,st=`stroke="${T.ink}" stroke-width="${(1.8*u).toFixed(2)}"`,f=`fill="${T.fill}"`;
+ if(fx==='bwv'){const a=(arguments[5]||0),c=Math.cos(rad(a)),sn=Math.sin(rad(a)),P=(u2,v2)=>`${(x+u2*c-v2*sn).toFixed(1)} ${(y+u2*sn+v2*c).toFixed(1)}`;
+  return `<path d="M${P(-12*u,-8*u)}L${P(12*u,-8*u)}L${P(12*u,8*u)}L${P(-12*u,8*u)}Z" fill="${T.bg}" ${st}/><path d="M${P(-4*u,-8*u)}L${P(4*u,6*u)}" ${st}/><circle cx="${P(-4*u,-8*u).split(' ')[0]}" cy="${P(-4*u,-8*u).split(' ')[1]}" r="${1.8*u}" fill="${T.ink}"/>`}
+ switch(fx){
+  case 'co':return `<circle cx="${x}" cy="${y}" r="${9*u}" fill="${T.bg}" ${st}/><path d="M${x-13*u} ${y}H${x+13*u}M${x} ${y-13*u}V${y+13*u}" ${st}/>`;
+  case 'stack':return `<circle cx="${x}" cy="${y}" r="${10*u}" fill="${T.bg}" stroke="${T.ink}" stroke-width="${3*u}"/>`;
+  case 'wc':return `<rect x="${x-12*u}" y="${y-26*u}" width="${24*u}" height="${8*u}" rx="${1.5*u}" ${f} ${st}/><ellipse cx="${x}" cy="${y-6*u}" rx="${9*u}" ry="${12*u}" ${f} ${st}/>`;
+  case 'lav':return `<rect x="${x-16*u}" y="${y-18*u}" width="${32*u}" height="${20*u}" rx="${2*u}" ${f} ${st}/><ellipse cx="${x}" cy="${y-8*u}" rx="${10*u}" ry="${6*u}" fill="none" ${st}/>`;
+  case 'ks':return `<rect x="${x-20*u}" y="${y-18*u}" width="${40*u}" height="${20*u}" rx="${2*u}" ${f} ${st}/><rect x="${x-17*u}" y="${y-15*u}" width="${15*u}" height="${14*u}" fill="none" ${st}/><rect x="${x+2*u}" y="${y-15*u}" width="${15*u}" height="${14*u}" fill="none" ${st}/>`;
+  case 'sh':return `<rect x="${x-15*u}" y="${y-15*u}" width="${30*u}" height="${30*u}" ${f} ${st}/><circle cx="${x}" cy="${y}" r="${4*u}" fill="none" ${st}/>`;
+  case 'tub':return `<rect x="${x-22*u}" y="${y-11*u}" width="${44*u}" height="${22*u}" rx="${8*u}" ${f} ${st}/>`;
+  case 'fd':return `<circle cx="${x}" cy="${y}" r="${8*u}" fill="${T.bg}" ${st}/><path d="M${x-4*u} ${y-6*u}V${y+6*u}M${x+4*u} ${y-6*u}V${y+6*u}M${x-6*u} ${y}H${x+6*u}" stroke="${T.ink}" stroke-width="${u}"/>`;
+  case 'wm':return `<rect x="${x-13*u}" y="${y-26*u}" width="${26*u}" height="${24*u}" ${f} ${st}/><circle cx="${x}" cy="${y-14*u}" r="${7*u}" fill="none" ${st}/>`;
+ }
+ return '';
+}
+function dup(h,T){return h.replace(/<text([^>]*?) data-h="1">([\s\S]*?)<\/text>/g,(m,a,b)=>`<text${a.replace(/fill="[^"]*"/,`fill="${T.bg}"`)} stroke="${T.bg}" stroke-width="4" stroke-linejoin="round">${b}</text><text${a}>${b}</text>`)}
+const symW={bwv:14,co:14,stack:12,wc:13,lav:17,ks:21,sh:16,tub:23,fd:9,wm:14};
+const symTop={bwv:9,co:13,stack:10,wc:26,lav:18,ks:18,sh:15,tub:11,fd:8,wm:26};
+function draw(Wd,Ht,v,ui){
+ const T=TH[S.theme]||TH.paper,d=D(),g=graph(d),X=x=>+(v.ox+num(x)*v.s).toFixed(1),Y=y=>+(v.oy+num(y)*v.s).toFixed(1),k=clamp(v.s/28,.55,1.6);
+ let h=`<rect width="${Wd}" height="${Ht}" fill="${T.bg}"/>`;
+ // grid
+ const step=v.s>=9?1:5,x0=Math.floor(-v.ox/v.s/step)*step,x1=(Wd-v.ox)/v.s,y0=Math.floor(-v.oy/v.s/step)*step,y1=(Ht-v.oy)/v.s;let g1='',g2='';
+ for(let x=x0;x<=x1;x+=step){const s=`M${X(x)} 0V${Ht}`;if(Math.abs(Math.round(x))%5===0) g2+=s;else g1+=s}
+ for(let y=y0;y<=y1;y+=step){const s=`M0 ${Y(y)}H${Wd}`;if(Math.abs(Math.round(y))%5===0) g2+=s;else g1+=s}
+ h+=`<path d="${g1}" stroke="${T.g1}" stroke-width="1"/><path d="${g2}" stroke="${T.g2}" stroke-width="1"/>`;
+ if(isWall(d)){ // floor line and height marks
+  const fy=Y(0);if(fy<Ht) h+=`<rect x="0" y="${fy}" width="${Wd}" height="${Math.max(0,Ht-fy)}" fill="${T.fill}"/>`;
+  h+=`<line x1="0" y1="${fy}" x2="${Wd}" y2="${fy}" stroke="${T.wall}" stroke-width="${(3.5*k).toFixed(1)}"/>`;
+  const st=v.s>=14?1:v.s>=7?2:5;let rl='';
+  for(let f=st;f<=Math.min(40,(v.oy)/v.s);f+=st) rl+=`<text x="6" y="${Y(-f)}" dominant-baseline="middle" font-size="11" font-weight="700" fill="${T.guide}" data-h="1">${f}'</text>`;
+  h+=rl+`<text x="6" y="${(fy+14*k).toFixed(1)}" dominant-baseline="middle" font-size="${(11*k).toFixed(1)}" font-weight="800" letter-spacing="1" fill="${T.ink}">FLOOR</text>`;
+ }
+ // selection under
+ if(ui&&sel){
+  if(sel.t==='run') for(const pid of sel.ids){const p=d.pipes.find(q=>q.id===pid);if(p&&d.nodes[p.a]&&d.nodes[p.b]) h+=`<line x1="${X(d.nodes[p.a].x)}" y1="${Y(d.nodes[p.a].y)}" x2="${X(d.nodes[p.b].x)}" y2="${Y(d.nodes[p.b].y)}" stroke="${T.sel}" stroke-width="22" stroke-linecap="round"/>`}
+  if(sel.t==='pipe'){const p=d.pipes.find(p=>p.id===sel.id);if(p&&d.nodes[p.a]&&d.nodes[p.b]) h+=`<line x1="${X(d.nodes[p.a].x)}" y1="${Y(d.nodes[p.a].y)}" x2="${X(d.nodes[p.b].x)}" y2="${Y(d.nodes[p.b].y)}" stroke="${T.sel}" stroke-width="${PW[p.size]*k+14}" stroke-linecap="round"/>`}
+  if(sel.t==='node'&&d.nodes[sel.id]) h+=`<circle cx="${X(d.nodes[sel.id].x)}" cy="${Y(d.nodes[sel.id].y)}" r="20" fill="${T.sel}"/>`;
+  if(sel.t==='wall'){const w=d.walls.find(w=>w.id===sel.id);if(w) h+=`<line x1="${X(w.x1)}" y1="${Y(w.y1)}" x2="${X(w.x2)}" y2="${Y(w.y2)}" stroke="${T.sel}" stroke-width="16" stroke-linecap="round"/>`}
+ }
+ // walls
+ let wp='';for(const w of d.walls) wp+=`M${X(w.x1)} ${Y(w.y1)}L${X(w.x2)} ${Y(w.y2)}`;
+ if(wp) h+=`<path d="${wp}" stroke="${T.wall}" stroke-width="${(3.6*k).toFixed(1)}" stroke-linecap="square" fill="none"/>`;
+ // texts
+ for(const t of d.texts) h+=`<text x="${X(t.x)}" y="${Y(t.y)}" text-anchor="middle" font-size="${(14*k).toFixed(1)}" font-weight="700" fill="${T.ink}" letter-spacing=".5">${esc(t.t)}</text>`;
+ // pipes
+ const halo='data-h="1"';
+ let pl='',lab='';const rlen={};
+ for(const r of runs(d,g)){const lp=r.ps.reduce((a,q)=>dist(d.nodes[q.a],d.nodes[q.b])>dist(d.nodes[a.a],d.nodes[a.b])?q:a);rlen[lp.id]=r}
+ for(const p of d.pipes){const a=d.nodes[p.a],b=d.nodes[p.b];if(!a||!b) continue;
+  pl+=`<line x1="${X(a.x)}" y1="${Y(a.y)}" x2="${X(b.x)}" y2="${Y(b.y)}" stroke="${T.pipe}" stroke-width="${((PW[p.size]||4)*k).toFixed(1)}" stroke-linecap="round"/>`;
+  if(!rlen[p.id]) continue;const L=dist(a,b)*v.s;if(L<30) continue;
+  const ang=dirOf(a,b),nx=-Math.sin(rad(ang)),ny=Math.cos(rad(ang)),off=(PW[p.size]*k)/2+9*k;
+  let sx=nx,sy=ny;if(sy>0.1||(Math.abs(sy)<=0.1&&sx<0)){sx=-sx;sy=-sy}
+  const mx=(X(a.x)+X(b.x))/2+sx*off,my=(Y(a.y)+Y(b.y))/2+sy*off;
+  const rr=rlen[p.id],tx=short(p.size)+(rr&&(S.lens||rr.typed)?` · ${fmtLen(rr.ft)}`:'');
+  lab+=`<text x="${mx.toFixed(1)}" y="${my.toFixed(1)}" text-anchor="${Math.abs(sx)>.5?(sx>0?'start':'end'):'middle'}" dominant-baseline="middle" font-size="${(11.5*k).toFixed(1)}" font-weight="700" fill="${T.pipe}" ${halo}>${esc(tx)}</text>`;
+ }
+ h+=pl;
+ // fixtures
+ for(const id in d.nodes){const n=d.nodes[id];if(!n.fx||!FX[n.fx]) continue;const x=X(n.x),y=Y(n.y);
+  const ge=g[id]||[];h+=sym(n.fx,x,y,k,T,ge.length?ge[0].dir:0);
+  h+=`<text x="${x}" y="${(y-(symTop[n.fx]+6)*k).toFixed(1)}" text-anchor="middle" font-size="${(12*k).toFixed(1)}" font-weight="700" fill="${T.ink}" ${halo}>${esc(n.label||FXS[n.fx]||FX[n.fx])}</text>`}
+ h+=lab;
+ // fittings
+ const segs=d.pipes.map(p=>{const a=d.nodes[p.a],c=d.nodes[p.b];return a&&c?[X(a.x),Y(a.y),X(c.x),Y(c.y)]:null}).filter(Boolean);
+ const boxes=[];
+ for(const t of d.texts){const w=String(t.t).length*8.6*k,cx=X(t.x),cy=Y(t.y);boxes.push([cx-w/2,cy-14*k,cx+w/2,cy+4*k])}
+ for(const id in d.nodes){const n=d.nodes[id];if(!n.fx||!FX[n.fx]) continue;const nm=n.label||FXS[n.fx]||FX[n.fx],cx=X(n.x),cy=Y(n.y),hw=symW[n.fx]*k,ty=cy-(symTop[n.fx]+6)*k,w=nm.length*7*k;boxes.push([cx-hw,cy-hw,cx+hw,cy+hw],[cx-w/2,ty-12*k,cx+w/2,ty+3*k])}for(const id in d.nodes){const n=d.nodes[id];if(fittingsAt(id,g,d).length)boxes.push([X(n.x)-6*k,Y(n.y)-6*k,X(n.x)+6*k,Y(n.y)+6*k])}
+ for(const id in d.nodes){const n=d.nodes[id],ge=g[id]||[],raw=fittingsAt(id,g,d);if(!raw.length) continue;const items=compact(raw,ge.length?Math.max(...ge.map(q=>num(q.p.size))):S.size);
+  const x=X(n.x),y=Y(n.y);if(n.fx!=='bwv') h+=`<circle cx="${x}" cy="${y}" r="${(4.6*k).toFixed(1)}" fill="${T.fit}" stroke="${T.bg}" stroke-width="1"/>`;
+  if(!S.fit) continue;
+  const e=g[id];let ax=0,ay=0;for(const q of e){ax+=Math.cos(rad(q.dir));ay+=Math.sin(rad(q.dir))}
+  let L=Math.hypot(ax,ay),dx,dy;if(L<0.3){const a0=e.length?e[0].dir:90;dx=-Math.sin(rad(a0));dy=Math.cos(rad(a0));if(dy<0){dx=-dx;dy=-dy}}else{dx=-ax/L;dy=-ay/L}
+  if(n.fx){dx=(L>=0.3&&ax/L>0.3)?-1:1;dy=0}
+  const off=(n.fx?symW[n.fx]+6:11)*k,lh=12*k,bw=Math.max(...items.map(t=>t.length))*6*k,bh=items.length*lh;
+  const place=(dx,dy,extra,fa)=>{let lx=x+dx*off,ly=y+dy*off-(dy<-0.3?(items.length-1)*lh:dy>0.3?-lh*0.2:-(items.length-1)*lh/2)+extra;
+   let an=dx>0.3?'start':dx<-0.3?'end':'middle';if(fa){an=fa;lx=x+(fa==='start'?-10:10)*k}const x0=an==='start'?lx:an==='end'?lx-bw:lx-bw/2;return {lx,ly,an,b:[x0,ly-lh/2,x0+bw,ly-lh/2+bh]}};
+  const hit=b=>segs.some(([x1,y1,x2,y2])=>{const st=Math.min(0.25,4/Math.max(1,Math.hypot(x2-x1,y2-y1)));for(let t=0;t<=1;t+=st){const px=x1+(x2-x1)*t,py=y1+(y2-y1)*t;if(px>b[0]-2&&px<b[2]+2&&py>b[1]-2&&py<b[3]+2)return true}return false})||b[0]<4||b[2]>Wd-4||b[1]<4||b[3]>Ht-4||boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]);
+  const cands=[[dx,dy]];if(!n.fx){cands.push([dx,-dy],[-dx,-dy],[0,1],[0,-1])}else cands.push([-dx,0],[0,1]);
+  cands.push([0,1,'start'],[0,1,'end'],[0,-1,'start'],[0,-1,'end']);
+  let P=null;for(let i=0;i<8&&!P;i++)for(const c of cands){const q=place(c[0],c[1],(c[1]<-0.3?-1:1)*i*lh,c[2]);if(!hit(q.b)){P=q;break}}
+  if(!P)P=place(dx,dy,0);boxes.push(P.b);const lx=P.lx,ly=P.ly,an=P.an;
+  h+=`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${an}" dominant-baseline="middle" font-size="${(10.5*k).toFixed(1)}" font-weight="600" fill="${T.fit}" ${halo}>`+items.map((t,i)=>`<tspan x="${lx.toFixed(1)}" dy="${i?lh.toFixed(1):0}">${esc(t)}</tspan>`).join('')+`</text>`;
+ }
+ if(!ui) return dup(h,T);
+ if(S.live&&S.ltab==='code'&&!isWall(d)){const o=outletOf(d,g);if(o){const n=d.nodes[o],e=g[o][0],a=rad(norm(e.dir+180)),ox=X(n.x)+Math.cos(a)*16*k,oy=Y(n.y)+Math.sin(a)*16*k;
+  h+=`<text x="${ox.toFixed(1)}" y="${oy.toFixed(1)}" text-anchor="${Math.cos(a)>0.3?'start':Math.cos(a)<-0.3?'end':'middle'}" dominant-baseline="middle" font-size="${(11*k).toFixed(1)}" font-weight="800" fill="${T.prev}" data-h="1">OUT</text>`}}
+ for(const st of [...sketch,...(skLive?[skLive]:[])]) if(st.length>1) h+=`<polyline points="${st.map(q=>X(q.x).toFixed(1)+','+Y(q.y).toFixed(1)).join(' ')}" fill="none" stroke="${T.guide}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".85"/>`;
+ // drawing overlays
+ const c=S.tool==='pipe'?cur:S.tool==='wall'?wcur:null;
+ if(c){const cx=X(c.x),cy=Y(c.y);
+  if(S.tool==='pipe'&&!prev){const dirs=allowedDirs(c,g),R=Math.min(80,Math.max(46,2.2*v.s));
+   for(const a of dirs){const ex=cx+Math.cos(rad(a))*R,ey=cy+Math.sin(rad(a))*R;
+    h+=`<line x1="${cx}" y1="${cy}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="${T.guide}" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+    const tl=turnLabel(c,a,g);if(tl&&tl!=='straight') h+=`<text x="${(cx+Math.cos(rad(a))*(R+12)).toFixed(1)}" y="${(cy+Math.sin(rad(a))*(R+12)).toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="700" fill="${T.guide}" ${halo}>${tl}</text>`}}
+  h+=`<circle cx="${cx}" cy="${cy}" r="10" fill="none" stroke="${T.prev}" stroke-width="2.5"/><circle cx="${cx}" cy="${cy}" r="3" fill="${T.prev}"/>`;
+  if(prev){const ex=X(prev.x),ey=Y(prev.y),w=S.tool==='pipe'?(PW[S.size]||4)*k:3.6*k;
+   h+=`<line x1="${cx}" y1="${cy}" x2="${ex}" y2="${ey}" stroke="${S.tool==='pipe'?T.pipe:T.wall}" stroke-opacity=".55" stroke-width="${w.toFixed(1)}" stroke-linecap="round"/><line x1="${cx}" y1="${cy}" x2="${ex}" y2="${ey}" stroke="${T.prev}" stroke-width="1.5" stroke-dasharray="5 4"/><circle cx="${ex}" cy="${ey}" r="7" fill="${T.prev}"/>`;
+   const tl=S.tool==='pipe'?turnLabel(c,prev.ang,g):'',txt=fmtLen(prev.len)+(tl&&tl!=='straight'?' · '+tl:'')+(prev.kind!=='new'?' · tie in':'');
+   const mx=(cx+ex)/2,my=(cy+ey)/2,a=rad(prev.ang),nx=-Math.sin(a),ny=Math.cos(a),sg=ny>0?-1:1;
+   h+=`<text x="${(mx+nx*sg*26).toFixed(1)}" y="${(my+ny*sg*26).toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="15" font-weight="800" fill="${T.prev}" ${halo}>${esc(txt)}</text>`}}
+ return dup(h,T);
+}
+let rq=0;function req(){if(!rq) rq=requestAnimationFrame(()=>{rq=0;render()})}
+function render(){
+ const r=cv.getBoundingClientRect();cv.setAttribute('viewBox',`0 0 ${r.width} ${r.height}`);
+ cv.innerHTML=draw(r.width,r.height,V,true);
+ const dr=DR(),m=matsJob(dr);
+ $('#nameBtn').innerHTML=esc(dr.name)+'<small>▾</small>';
+ for(const b of document.querySelectorAll('#views button')) b.classList.toggle('on',b.dataset.view===dr.view);
+ renderLive();
+ $('#undo').disabled=!hist.length&&!(S.tool==='free'&&sketch.length);$('#redo').disabled=!redoS.length;
+ renderCtx();hint();
+}
+function renderLive(){
+ const el=$('#live'),d=D(),m=materials(d),code=S.ltab==='code',nc=d.pipes.length?codeCount(d):0;el.classList.toggle('min',!S.live);
+ $('#tabList').classList.toggle('on',S.live&&!code);$('#tabCode').classList.toggle('on',S.live&&code);
+ $('#tabList').innerHTML=S.live?'List':`List <i class="bd nb">${m.count}</i>`;
+ $('#tabCode').innerHTML='Code'+(d.pipes.length?(nc?`<i class="bd">${nc}</i>`:'<i class="bd okb">✓</i>'):'');
+ $('#liveMin').textContent=S.live?'Hide':'Show';
+ if(!S.live) return;
+ if(code){$('#liveB').innerHTML=codeLiveHTML(d);return}
+ let h=m.pl.map(([sz,ft])=>`<div class="pp"><b>${short(sz)}</b><span>${Math.ceil(ft)} ft</span></div>`).join('');
+ h+=m.fl.map(([t,c])=>`<div><b>${c}</b><span>${esc(t)}</span></div>`).join('');
+ $('#liveB').innerHTML=h||'<div><em>Lay pipe and the material shows up here.</em></div>';
+}
+function hint(){
+ let t='';const pf=prev&&S.tool==='pipe';
+ if(S.tool==='pipe'){
+  if(pf) t=`Let go to lay <b>${fmtLen(prev.len)}</b> of ${short(S.size)} pipe.`;
+  else if(ymode&&!cur) t='<b>Y off:</b> tap the pipe where you want the wye.';
+  else if(cur&&cur.y45!=null&&!cur.segs) t='Pick a side and tap where the branch ends. It leaves at 45 with a <b>wye</b>.';
+  else if(!cur) t=isWall()?'Tap where the pipe starts. Start on a stack to tee off it.':'Tap where the pipe starts. Start on a pipe to branch off it.';
+  else if(!cur.segs) t='Tap where it ends, or drag to see the length.';
+  else t='Tap to keep going, or tap <b>End</b>.';
+ }else if(S.tool==='free') t=skLive?'Keep drawing. Lift your finger to finish the line.':skMove?'<b>Move:</b> drag to slide the screen. Tap <b>Draw</b> to sketch again.':sketch.length?`<b>${sketch.length} line${sketch.length>1?'s':''}</b> sketched. Draw more, or tap <b>Make it neat</b>.`:'Draw each run roughly with one finger.';
+ else if(S.tool==='wall') t=prev?`Let go for <b>${fmtLen(prev.len)}</b> of wall.`:wcur?'Tap where the wall ends. Tap End when done.':'Tap where a wall starts.';
+ else if(S.tool==='fx'&&S.fx==='bwv') t='Tap a pipe to put a <b>backwater valve</b> in it.';
+ else if(S.tool==='fx') t=`Tap a pipe end to place a <b>${esc(FX[S.fx])}</b>.`;
+ else if(S.tool==='text') t='Tap where the label goes.';
+ else t='Tap a pipe, fitting or label to change it.';
+ if(isWall()&&!D().pipes.length) t='<b>Wall:</b> the heavy line is the floor. '+t;
+ hintEl.innerHTML=t+(D().pipes.length||S.tool==='free'?'':' <span style="opacity:.7">Two fingers move and zoom.</span>');
+}
+function renderCtx(){
+ let h='';
+ if(S.tool==='pipe'){if(cur) h+='<button class="chip end" data-end>End</button>';
+  h+=SIZES.map(s=>`<button class="chip sz ${S.size===s?'on':''}" data-size="${s}">${short(s)}</button>`).join('');
+  h+=`<button class="chip ${ymode||(cur&&cur.y45!=null)?'on':''}" data-y>Y off</button>`}
+ else if(S.tool==='free'){h+=`<span class="seg"><button class="${!skMove?'on':''}" data-skm="0">Draw</button><button class="${skMove?'on':''}" data-skm="1">Move</button></span>`;
+  if(sketch.length) h+='<button class="chip end" data-neat>Make it neat</button><button class="chip" data-skclear>Clear</button>'}
+ else if(S.tool==='fx') h+=Object.entries(FX).map(([k,n])=>`<button class="chip ${S.fx===k?'on':''}" data-fx="${k}">${n}</button>`).join('');
+ else if(S.tool==='wall'){if(wcur) h+='<button class="chip end" data-end>End wall</button>';h+='<span class="lbl">Walls snap to 90 and 45.</span>'}
+ else if(S.tool==='text') h+='<span class="lbl">Room names, notes, anything.</span>';
+ else h+='<span class="lbl">Tap something on the drawing to change or delete it.</span>';
+ $('#key').hidden=S.tool!=='free'||!!rv;
+ const el=$('#ctx'),sl=el.scrollLeft;el.innerHTML=h;el.scrollLeft=sl;
+ for(const b of document.querySelectorAll('#tools button')) b.classList.toggle('on',b.dataset.tool===S.tool);
+}
+
+/* ---------- gestures ---------- */
+const P=new Map();let G=null;
+const pt=e=>{const r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}};
+const mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+function drawingActive(){return (S.tool==='pipe'&&cur)||(S.tool==='wall'&&wcur)}
+function updPrev(p){const w=S2W(p.x,p.y);prev=S.tool==='pipe'?computeEnd(cur,w):wallEnd(wcur,w);req()}
+cv.addEventListener('pointerdown',e=>{
+ try{cv.setPointerCapture(e.pointerId)}catch(_){}
+ const p=pt(e);P.set(e.pointerId,p);
+ if(P.size===2){skLive=null;const [a,b]=[...P.values()];G={m:'pinch',d0:dist(a,b)||1,c0:mid(a,b),s0:V.s,ox0:V.ox,oy0:V.oy};prev=null;req()}
+ else if(P.size===1){G={m:'pend',x0:p.x,y0:p.y,ox0:V.ox,oy0:V.oy};if(drawingActive()){G.m='draw';updPrev(p)}else if(S.tool==='free'&&!skMove){G.m='sketch';skLive=[S2W(p.x,p.y)];req()}}
+ else G={m:'done'};
+});
+cv.addEventListener('pointermove',e=>{
+ if(!P.has(e.pointerId)||!G) return;const p=pt(e);P.set(e.pointerId,p);
+ if(G.m==='pinch'&&P.size>=2){const [a,b]=[...P.values()],c=mid(a,b),s=clamp(G.s0*dist(a,b)/G.d0,4,160),wx=(G.c0.x-G.ox0)/G.s0,wy=(G.c0.y-G.oy0)/G.s0;V.s=s;V.ox=c.x-wx*s;V.oy=c.y-wy*s;req()}
+ else if(G.m==='draw') updPrev(p);
+ else if(G.m==='sketch'&&skLive){const q=S2W(p.x,p.y),l=skLive[skLive.length-1];if(Math.hypot(q.x-l.x,q.y-l.y)*V.s>3){skLive.push(q);req()}}
+ else if(G.m==='pend'||G.m==='pan'){if(G.m==='pend'&&Math.hypot(p.x-G.x0,p.y-G.y0)>8) G.m='pan';if(G.m==='pan'){V.ox=G.ox0+p.x-G.x0;V.oy=G.oy0+p.y-G.y0;req()}}
+});
+function up(e){
+ if(!P.has(e.pointerId)) return;const p=P.get(e.pointerId);P.delete(e.pointerId);
+ if(!G) return;
+ if(G.m==='pinch'||G.m==='done'){G=P.size?{m:'done'}:null;prev=null;req();return}
+ const m=G.m;G=null;
+ if(e.type!=='pointerup'){prev=null;skLive=null;req();return}
+ if(m==='sketch'){const st=skLive;skLive=null;if(st){st.push(S2W(p.x,p.y));let L=0;for(let i=1;i<st.length;i++)L+=dist(st[i-1],st[i]);if(L*V.s>14) sketch.push(st)}render();return}
+ if(m==='draw') release(p);else if(m==='pend') tap(p);
+}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();const p=pt(e);zoomAt(Math.exp(-e.deltaY*0.0015),p.x,p.y)},{passive:false});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+function release(p){
+ const c=S.tool==='pipe'?cur:wcur,cs=W2S(c.x,c.y);
+ if(Math.hypot(p.x-cs.x,p.y-cs.y)<20){endRun();return}
+ const e=S.tool==='pipe'?computeEnd(cur,S2W(p.x,p.y)):wallEnd(wcur,S2W(p.x,p.y));
+ prev=null;if(!e){render();return}
+ if(S.tool==='pipe') commitPipe(cur,e);else commitWall(wcur,e);
+}
+function tap(p){
+ sel=null;
+ if(S.tool==='pipe'){const c=resolveStart(p.x,p.y);
+  if(ymode){const d=D(),g=graph(d);let rd=null;
+   if(c.kind==='pipe'){const q=d.pipes.find(q=>q.id===c.pipe);rd=dirOf(d.nodes[q.a],d.nodes[q.b])}
+   else if(c.kind==='node'){const e=g[c.node]||[];if(e.length===2&&adiff(e[0].dir,e[1].dir)>179) rd=e[0].dir}
+   if(rd==null){toast(c.kind==='node'&&(g[c.node]||[]).length===1?'That is the end of a run. Tap along a pipe to Y off it.':'Tap on a pipe to Y off it.');return}
+   c.y45=rd}
+  cur=c;render();return}
+ if(S.tool==='wall'){wcur=wallStart(p.x,p.y);render();return}
+ if(S.tool==='fx'){placeFixture(p.x,p.y);return}
+ if(S.tool==='free'){render();return}
+ if(S.tool==='text'){const w=S2W(p.x,p.y);textSheet(null,gsnap(w.x),gsnap(w.y));return}
+ // select
+ const d=D(),n=nodeAt(p.x,p.y,18);if(n){sel={t:'node',id:n};render();nodeSheet(n);return}
+ const t=textAt(p.x,p.y);if(t){textSheet(t);return}
+ const h=pipeAt(p.x,p.y,14);if(h){sel={t:'pipe',id:h.p.id};render();pipeSheet(h.p.id);return}
+ const w=wallAt(p.x,p.y);if(w){sel={t:'wall',id:w.w.id};render();wallSheet(w.w.id);return}
+ render();
+}
+
+/* ---------- sheets ---------- */
+const sheet=$('#sheet'),sb=$('#sb');
+function openSheet(html,bind){sheet.classList.remove('rv');sb.innerHTML=html;sheet.hidden=false;sheet.querySelector('.panel').scrollTop=0;if(bind) bind(sb)}
+function closeSheet(){sheet.hidden=true;sheet.classList.remove('rv');rv=null;sb.innerHTML='';if(sel){sel=null;render()}}
+sheet.addEventListener('click',e=>{if(e.target===sheet||e.target.closest('[data-close]')) closeSheet()});
+const head=t=>`<h2><span>${t}</span><button class="x" data-close aria-label="Close">×</button></h2>`;
+function toast(t){const el=document.createElement('div');el.className='toast';el.textContent=t;document.body.appendChild(el);setTimeout(()=>el.remove(),1800)}
+
+function listText(){
+ const dr=DR(),blk=(title,m)=>`${title}\nFittings\n`+(m.fl.length?m.fl.map(([t,c])=>`${c} × ${t}`).join('\n'):'(none yet)')+'\nPipe\n'+(m.pl.length?m.pl.map(([sz,ft])=>`${inch(sz)}: ${Math.ceil(ft)} ft (${sticks(ft)})`).join('\n'):'(none yet)');
+ let s=`${dr.name}\n\n`+blk('WHOLE JOB',matsJob(dr));
+ const g=materials(dr),w=materials(dr.wall);
+ if(g.fl.length||g.pl.length) s+='\n\n'+blk('GROUND',g);
+ if(w.fl.length||w.pl.length) s+='\n\n'+blk('WALL',w);
+ return s;
+}
+let listTab='job';
+function listSheet(){
+ const dr=DR(),m=listTab==='ground'?materials(dr):listTab==='wall'?materials(dr.wall):matsJob(dr);
+ openSheet(head('Fittings and pipe')+
+  `<div class="row">${[['job','Whole job'],['ground','Ground'],['wall','Wall']].map(([k,t])=>`<button class="chip ${listTab===k?'on':''}" data-lt="${k}">${t}</button>`).join('')}</div>`+
+  `<h3>Fittings</h3>`+(m.fl.length?`<ul class="list">${m.fl.map(([t,c])=>`<li><b>${c}×</b><span>${esc(t)}</span></li>`).join('')}</ul>`:'<p>Lay some pipe and the fittings show up here.</p>')+
+  `<h3>Pipe</h3>`+(m.pl.length?`<ul class="list">${m.pl.map(([s,ft])=>`<li><b>${inch(s)}</b><span>${fmtLen(ft)}</span><em>${sticks(ft)}</em></li>`).join('')}</ul>`:'<p>No pipe yet.</p>')+
+  `<div class="row" style="margin-top:10px"><span class="lbl">Stick length</span><button class="chip ${S.stick===10?'on':''}" data-stick="10">10'</button><button class="chip ${S.stick===20?'on':''}" data-stick="20">20'</button></div>`+
+  `<p>${S.qlen?'Each straight run counts as 3, 5 or 10 ft by how long you drew it (Edit a pipe to change one).':'Lengths come from the drawing.'} A typed length always wins. 90 turns list as ${T90()==='short'?'short 90s':'a 45 plus a street 45'}. Check fittings against code before you buy.</p>`+
+  `<button class="btn pri wide" id="copyL">Copy list</button>`,
+ el=>{el.querySelector('#copyL').onclick=async()=>{try{await navigator.clipboard.writeText(listText());toast('List copied')}catch(e){toast('Copy was blocked here')}};
+  el.querySelectorAll('[data-stick]').forEach(b=>b.onclick=()=>{S.stick=+b.dataset.stick;saveLocal();listSheet()});
+  el.querySelectorAll('[data-lt]').forEach(b=>b.onclick=()=>{listTab=b.dataset.lt;listSheet()})});
+}
+function pipeSheet(id){
+ const d=D(),p=d.pipes.find(p=>p.id===id);if(!p) return;const geo=dist(d.nodes[p.a],d.nodes[p.b]),cl=p.len!=null?num(p.len):null;
+ const ft=cl!=null?Math.floor(Math.round(cl*12)/12):'',inn=cl!=null?Math.round(cl*12)-Math.floor(Math.round(cl*12)/12)*12:'';
+ openSheet(head(`${short(p.size)} pipe`)+
+  `<h3>Size</h3><div class="row">${SIZES.map(s=>`<button class="chip ${p.size===s?'on':''}" data-ps="${s}">${short(s)}</button>`).join('')}</div>`+
+  (()=>{const rr=runs(d).find(r=>r.ps.includes(p));if(!rr) return '';const pin=rr.ps.some(q=>q.cat);
+   return `<h3>Run length for the list</h3><div class="row">${Object.entries(CAT).map(([k,c])=>`<button class="chip ${rr.cat===k&&!rr.typed?'on':''}" data-cat="${k}">${c.name} ${c.ft}'</button>`).join('')}${pin?'<button class="chip" data-cat="">Auto</button>':''}</div><p>${rr.typed?`This run uses the length you typed: ${fmtLen(rr.ft)}.`:S.qlen?`This run counts as <b>${fmtLen(rr.ft)}</b>${pin?'':' (picked from how long you drew it)'}.`:`Quick lengths are off in the menu, so this run counts its drawn length, ${fmtLen(rr.ft)}.`}</p>`})()+
+  `<h3>Exact length (optional)</h3><div class="lenrow"><input type="number" inputmode="numeric" id="lf" min="0" placeholder="${Math.floor(Math.round(geo*12)/12)}" value="${ft}"><span>ft</span><input type="number" inputmode="numeric" id="li" min="0" max="11" placeholder="${Math.round(geo*12)%12}" value="${inn}"><span>in</span></div>`+
+  `<p>This piece is drawn at ${fmtLen(geo)}. Type a length only if you measured it.</p>`+
+  `<div class="row" style="margin-top:8px"><button class="btn pri" id="ls">Save length</button>${cl!=null?'<button class="btn" id="lr">Use drawn length</button>':''}<button class="btn dan" id="pd">Delete pipe</button></div>`,
+ el=>{
+  el.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>{snapshot();p.size=+b.dataset.ps;changed();sel={t:'pipe',id};pipeSheet(id)});
+  el.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{const rr=runs(d).find(r=>r.ps.includes(p));if(!rr) return;snapshot();for(const q of rr.ps){if(b.dataset.cat) q.cat=b.dataset.cat;else delete q.cat;delete q.len}changed();sel={t:'pipe',id};pipeSheet(id)});
+  el.querySelector('#ls').onclick=()=>{const f=num(el.querySelector('#lf').value),i=num(el.querySelector('#li').value);if(f<=0&&i<=0){toast('Type a length first');return}snapshot();p.len=Math.round((f+i/12)*1000)/1000;changed();closeSheet()};
+  const lr=el.querySelector('#lr');if(lr) lr.onclick=()=>{snapshot();delete p.len;changed();closeSheet()};
+  el.querySelector('#pd').onclick=()=>{snapshot();d.pipes=d.pipes.filter(q=>q.id!==id);cleanNodes();changed();closeSheet()};
+ });
+}
+function nodeSheet(id){
+ const d=D(),n=d.nodes[id];if(!n) return;const g=graph(d),items=fittingsAt(id,g,d),kind=nodeKind(id,g);
+ let opt='';const e=g[id]||[];
+ if(kind==='elbow90'){const t=elbowType(n,e,d);opt=`<h3>90 turn</h3><div class="row"><button class="chip ${t==='45s'?'on':''}" data-ov="45s">45 + street 45</button><button class="chip ${t==='short'?'on':''}" data-ov="short">Short 90</button></div>`}
+ if(kind==='branch90'){const t=branchType(n,runOf(e),d);opt=`<h3>Branch fitting</h3><div class="row"><button class="chip ${t==='wye45'?'on':''}" data-ov="wye45">Wye + street 45</button><button class="chip ${t==='combo'?'on':''}" data-ov="combo">Combo (one piece)</button><button class="chip ${t==='santee'?'on':''}" data-ov="santee">San tee</button></div><p>Wye + street 45 for horizontal to horizontal and on the ground. San tee is for horizontal into vertical, like a trap arm into a stack.</p>`}
+ if(n.fx==='bwv'){const box=n.box!=null?n.box:!isWall(d);opt+=`<h3>Backwater valve type</h3><div class="row">${Object.entries(BWV).map(([k2,v])=>`<button class="chip ${(n.bwv||'nc')===k2?'on':''}" data-bv="${k2}">${v}</button>`).join('')}</div><h3>Access box</h3><div class="row"><button class="chip ${box?'on':''}" data-box="1">Add access box</button><button class="chip ${!box?'on':''}" data-box="0">No box</button></div><p>Normally closed shuts with a flapper. Normally open (full port) stays open and only closes on backflow. The access box lets you reach it under the floor.</p>`}
+ if(isWall(d)) opt+=`<p>Height: <b>${n.y<=0?fmtLen(-n.y)+' above floor':fmtLen(n.y)+' below floor'}</b></p>`;
+ openSheet(head(items.length?'Fitting':'Point')+
+  (items.length?`<ul class="list">${items.map(t=>`<li><span>${esc(t)}</span></li>`).join('')}</ul>`:'<p>No fitting here yet.</p>')+opt+
+  `<h3>Fixture here</h3><div class="row"><button class="chip ${!n.fx?'on':''}" data-nfx="">None</button>${Object.entries(FX).map(([k,v])=>`<button class="chip ${n.fx===k?'on':''}" data-nfx="${k}">${v}</button>`).join('')}</div>`+
+  (n.fx?`<h3>Fixture name on drawing</h3><input type="text" id="nl" maxlength="30" placeholder="${esc(FX[n.fx])}" value="${esc(n.label||'')}">`:'')+
+  `<div class="row" style="margin-top:12px">${n.fx?'<button class="btn pri" id="ns">Save name</button>':''}<button class="btn dan" id="nd">Delete point and its pipes</button></div>`,
+ el=>{
+  el.querySelectorAll('[data-bv]').forEach(b=>b.onclick=()=>{snapshot();n.bwv=b.dataset.bv;changed();sel={t:'node',id};nodeSheet(id)});
+  el.querySelectorAll('[data-box]').forEach(b=>b.onclick=()=>{snapshot();n.box=b.dataset.box==='1';changed();sel={t:'node',id};nodeSheet(id)});
+  el.querySelectorAll('[data-ov]').forEach(b=>b.onclick=()=>{snapshot();if(b.dataset.ov) n.ov=b.dataset.ov;else delete n.ov;changed();sel={t:'node',id};nodeSheet(id)});
+  el.querySelectorAll('[data-nfx]').forEach(b=>b.onclick=()=>{snapshot();if(b.dataset.nfx) n.fx=b.dataset.nfx;else{delete n.fx;delete n.label}cleanNodes();changed();if(d.nodes[id]){sel={t:'node',id};nodeSheet(id)}else closeSheet()});
+  const ns=el.querySelector('#ns');if(ns) ns.onclick=()=>{snapshot();const v=el.querySelector('#nl').value.trim();if(v) n.label=v;else delete n.label;changed();closeSheet()};
+  el.querySelector('#nd').onclick=()=>{snapshot();d.pipes=d.pipes.filter(p=>p.a!==id&&p.b!==id);delete d.nodes[id];cleanNodes();changed();closeSheet()};
+ });
+}
+function wallSheet(id){openSheet(head('Wall')+'<button class="btn dan wide" id="wd">Delete wall</button>',el=>{el.querySelector('#wd').onclick=()=>{snapshot();D().walls=D().walls.filter(w=>w.id!==id);changed();closeSheet()}})}
+function textSheet(t,x,y){
+ openSheet(head(t?'Label':'New label')+`<input type="text" id="tt" maxlength="40" placeholder="BATHROOM" value="${t?esc(t.t):''}"><div class="row" style="margin-top:10px"><button class="btn pri" id="ts">Save</button>${t?'<button class="btn dan" id="tdl">Delete</button>':''}</div>`,
+ el=>{const inp=el.querySelector('#tt');setTimeout(()=>inp.focus(),50);
+  const save=()=>{const v=inp.value.trim();if(!v){closeSheet();return}snapshot();if(t){const tt=D().texts.find(q=>q.id===t.id);if(tt) tt.t=v}else D().texts.push({id:uid(),x,y,t:v});changed();closeSheet()};
+  el.querySelector('#ts').onclick=save;inp.onkeydown=e=>{if(e.key==='Enter') save()};
+  const dl=el.querySelector('#tdl');if(dl) dl.onclick=()=>{snapshot();D().texts=D().texts.filter(q=>q.id!==t.id);changed();closeSheet()}});
+}
+function startNew(name){const n=blank(name||('Layout '+(Object.keys(store.drawings).length+1)));store.drawings[n.id]=n;store.cur=n.id;hist=[];redoS=[];resetRun();saveLocal();queueSync(n.id);closeSheet();fitView();render();setTool('pipe');toast('New drawing started')}
+const hasStuff=x=>Object.keys(x.nodes).length||x.pipes.length||x.walls.length||x.texts.length;
+function clearSheets(which){const dr=DR();snapshot();for(const x of which==='both'?[dr,dr.wall]:[which==='wall'?dr.wall:dr]){x.nodes={};x.pipes=[];x.walls=[];x.texts=[]}
+ resetRun();changed();closeSheet();fitView();render();toast('Cleared. Tap Undo to bring it back.')}
+function newSheet(){
+ const dr=DR(),g=hasStuff(dr),w=hasStuff(dr.wall),here=dr.view==='wall'?'Wall':'Ground';
+ openSheet(head('New or clear')+
+  `<h3>Start a new drawing</h3><input type="text" id="nn" maxlength="50" placeholder="Job name or address (optional)">`+
+  `<button class="btn pri wide" id="nnGo">Start new drawing</button>`+
+  `<p>${esc(dr.name)} stays saved. Tap the name at the top to open it again.</p>`+
+  `<h3>Clear the screen</h3>`+
+  (g||w?`<button class="btn wide" id="clHere">Clear the ${here} layout</button>`+(g&&w?'<button class="btn wide" id="clBoth">Clear Ground and Wall</button>':'')+'<p>Clears this drawing. Undo brings it back.</p>':'<p>Nothing on this drawing yet.</p>'),
+ el=>{
+  const go=()=>startNew(el.querySelector('#nn').value.trim());
+  el.querySelector('#nnGo').onclick=go;el.querySelector('#nn').onkeydown=e=>{if(e.key==='Enter') go()};
+  const ch=el.querySelector('#clHere');if(ch) ch.onclick=()=>{if(!hasStuff(dr.view==='wall'?dr.wall:dr)){toast('The '+here+' layout is already empty');return}clearSheets(dr.view)};
+  const cb=el.querySelector('#clBoth');if(cb) cb.onclick=()=>clearSheets('both');
+ });
+}
+function drawingsSheet(){
+ const ds=Object.values(store.drawings).sort((a,b)=>b.updated-a.updated),d=DR();let armed=false;
+ openSheet(head('Drawings')+
+  `<button class="btn pri wide" id="dn">New drawing</button>`+
+  ds.map(x=>`<button class="drw ${x.id===d.id?'on':''}" data-open="${esc(x.id)}"><span>${esc(x.name)}</span><em>${new Date(x.updated).toLocaleDateString([], {month:'short',day:'numeric'})}</em></button>`).join('')+
+  `<h3>This drawing</h3><input type="text" id="rn" maxlength="50" value="${esc(d.name)}"><div class="row" style="margin-top:8px"><button class="btn" id="rs">Rename</button><button class="btn" id="dup">Copy it</button><button class="btn dan" id="del">Delete</button></div>`+
+  `<p>${DBC?'Saved to your Claude account and this phone.':'Saved on this phone.'}</p>`,
+ el=>{
+  el.querySelector('#dn').onclick=()=>startNew('');
+  el.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{store.cur=b.dataset.open;hist=[];redoS=[];resetRun();saveLocal();closeSheet();fitView();render()});
+  el.querySelector('#rs').onclick=()=>{const v=el.querySelector('#rn').value.trim();if(!v) return;DR().name=v;changed();closeSheet()};
+  el.querySelector('#dup').onclick=()=>{const c=JSON.parse(JSON.stringify(DR()));c.id=uid();c.name=DR().name+' copy';c.updated=Date.now();c.edited=true;store.drawings[c.id]=c;store.cur=c.id;hist=[];redoS=[];resetRun();saveLocal();queueSync(c.id);closeSheet();render()};
+  el.querySelector('#del').onclick=e=>{if(!armed){armed=true;e.target.textContent='Tap again to delete';return}
+   const id=DR().id;delete store.drawings[id];store.del.push(id);queueSync(id);
+   if(!Object.keys(store.drawings).length){const n=blank('Layout 1');store.drawings[n.id]=n}
+   store.cur=Object.values(store.drawings).sort((a,b)=>b.updated-a.updated)[0].id;hist=[];redoS=[];resetRun();saveLocal();closeSheet();fitView();render()};
+ });
+}
+function menuSheet(){
+ openSheet(head('Menu')+
+  `<button class="btn pri wide" id="img">Save as picture</button><button class="btn wide" id="fl">Material list</button><button class="btn wide" id="cc">Code check</button><button class="btn wide" id="mv">Move layouts</button>`+
+  `<h3>Look</h3><div class="row"><button class="chip ${S.theme==='paper'?'on':''}" data-th="paper">Paper</button><button class="chip ${S.theme==='blue'?'on':''}" data-th="blue">Blueprint</button></div>`+
+  `<h3>90 turns list as</h3><div class="row"><button class="chip ${T90()==='45s'?'on':''}" data-t90="45s">45 + street 45</button><button class="chip ${T90()==='short'?'on':''}" data-t90="short">Short 90</button></div>`+
+  `<div class="sw2"><span>Quick lengths (3, 5, 10 ft runs)</span><button class="chip ${S.qlen?'on':''}" id="tq">${S.qlen?'On':'Off'}</button></div>`+
+  `<div class="sw2"><span>Fitting names on drawing</span><button class="chip ${S.fit?'on':''}" id="tf">${S.fit?'On':'Off'}</button></div>`+
+  `<div class="sw2"><span>Pipe lengths on drawing</span><button class="chip ${S.lens?'on':''}" id="tl">${S.lens?'On':'Off'}</button></div>`+
+  `<h3>How it works</h3><details class="hw"><summary>Pipe</summary><p>Tap a start, then tap where it ends. Keep tapping to turn; turns snap to 90, 45 or 22½ and the fittings are added. Change size between taps for a reducer. Tap <b>End</b> when done.</p></details><details class="hw"><summary>Branch and Y off</summary><p>Start a pipe on an existing pipe to branch off it with a wye (a 90 branch is a wye + street 45). Or tap <b>Y off</b>, tap the pipe, then tap the side the branch goes.</p></details><details class="hw"><summary>Sketch</summary><p>Draw each run roughly with one finger, then tap <b>Make it neat</b>. Lines get straightened to 90 or 45 and close ends get joined. Then it asks the size of each run and what is at each open end. Marks on a pipe: <b>X</b> reducer, <b>circle</b> cleanout, <b>box</b> backwater valve. Tap <b>Move</b> to slide the screen.</p></details><details class="hw"><summary>Fixtures</summary><p>Pick one, then tap a pipe end. Stacks, toilets, lavs, sinks and washers get a 90 and 3 ft of riser pipe on the Ground layout. Toilets also get a closet flange, showers and tubs a p-trap. A backwater valve goes on a pipe; tap it in Edit for normally closed or open and the access box.</p></details><details class="hw"><summary>Edit</summary><p>Tap a pipe to change its size, set it short, medium or long, or type a measured length. Tap a fitting to switch a 90 between 45 + street 45 and short 90, or a branch between wye + street 45, combo and san tee.</p></details><details class="hw"><summary>Code check</summary><p>Tap <b>Code</b> on the list box. It flags things that look off (⚠), shows what checks out (✓) and lists what to watch for on that setup (•), from the 2021 Michigan Plumbing Code. Tap a flag to jump to it. On Ground, leave the end that goes to the sewer or main open (marked OUT) so it can follow the flow, and draw vent risers with the Stack fixture so it can measure trap to vent. On Wall, vents are pipes going up. It is a reminder, not an inspection.</p></details><details class="hw"><summary>Ground and Wall</summary><p>Ground is the underground plan from above. Wall is the rough-in looking at the wall, with the floor line. The list adds both up.</p></details><details class="hw"><summary>Pipe lengths</summary><p>With Quick lengths on, a run counts as 3 ft (short), 5 ft (medium) or 10 ft (long) by how long you drew it. Past 15 ft it counts in 10 ft pieces. Grid squares are 1 ft.</p></details>`,
+ el=>{
+  el.querySelector('#img').onclick=exportImage;el.querySelector('#fl').onclick=listSheet;el.querySelector('#cc').onclick=()=>{codeTab=null;codeSheet()};el.querySelector('#mv').onclick=moveSheet;
+  el.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{S.theme=b.dataset.th;saveLocal();render();menuSheet()});
+  el.querySelector('#tf').onclick=()=>{S.fit=!S.fit;saveLocal();render();menuSheet()};
+  el.querySelector('#tq').onclick=()=>{S.qlen=!S.qlen;saveLocal();render();menuSheet()};
+  el.querySelectorAll('[data-t90]').forEach(b=>b.onclick=()=>{S.turn90=b.dataset.t90;saveLocal();render();menuSheet()});
+  el.querySelector('#tl').onclick=()=>{S.lens=!S.lens;saveLocal();render();menuSheet()};
+ });
+}
+
+
+/* ---------- move layouts between the page and the phone app ---------- */
+function b64e(t){const b=new TextEncoder().encode(t);let s='';for(let i=0;i<b.length;i+=0x8000) s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s)}
+function b64d(t){const s=atob(t),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++) b[i]=s.charCodeAt(i);return new TextDecoder().decode(b)}
+function moveCode(){const list=Object.values(store.drawings).filter(d=>d.edited);return list.length?'PIPELAYOUT1:'+b64e(JSON.stringify({v:1,drawings:list})):''}
+function importCode(raw){
+ const t=String(raw||'').replace(/\s+/g,''),i=t.indexOf('PIPELAYOUT1:');if(i<0) return -1;
+ let o;try{o=JSON.parse(b64d(t.slice(i+12)))}catch(e){return -1}
+ if(!o||!Array.isArray(o.drawings)) return -1;
+ let n=0,last=null;
+ for(const d0 of o.drawings){if(!valid(d0)) continue;const d=ensure(d0);d.id=String(d.id||uid());d.edited=true;d.updated=num(d.updated)||Date.now();
+  const l=store.drawings[d.id];if(l&&num(l.updated)>=d.updated) continue;
+  store.drawings[d.id]=d;store.del=store.del.filter(x=>x!==d.id);queueSync(d.id);n++;if(!last||d.updated>last.updated) last=d}
+ const cur=DR();
+ if(last&&(!cur||!cur.edited)){if(cur&&!cur.edited) delete store.drawings[cur.id];store.cur=last.id}
+ saveLocal();hist=[];redoS=[];resetRun();fitView();render();return n}
+function moveSheet(){
+ const code=moveCode(),cnt=Object.values(store.drawings).filter(d=>d.edited).length;
+ openSheet(head('Move layouts')+
+  `<p>Moves your saved layouts between this page and the Pipe Layout app on your home screen. Copy here, then open the other one and paste.</p>`+
+  `<h3>Copy from here</h3>`+(code?`<button class="btn pri wide" id="mvc">Copy ${cnt} layout${cnt===1?'':'s'}</button><textarea id="mvt" readonly rows="3" style="width:100%;font-size:12px">${code}</textarea>`:'<p>No saved layouts here yet.</p>')+
+  `<h3>Paste into here</h3><textarea id="mvp" rows="3" placeholder="Paste the code here" style="width:100%;font-size:14px"></textarea><button class="btn wide" id="mva">Add layouts</button>`,
+ el=>{
+  const c=el.querySelector('#mvc');if(c) c.onclick=async()=>{const ta=el.querySelector('#mvt');try{await navigator.clipboard.writeText(code);toast('Copied')}catch(e){ta.focus();ta.select();try{document.execCommand('copy')?toast('Copied'):toast('Press and hold the code to copy it')}catch(e2){toast('Press and hold the code to copy it')}}};
+  el.querySelector('#mva').onclick=()=>{const n=importCode(el.querySelector('#mvp').value);if(n<0) toast('That code didn\'t work. Copy it again.');else{closeSheet();toast(n?`Added ${n} layout${n===1?'':'s'}`:'Those layouts are already here')}};
+ })}
+
+/* ---------- picture export ---------- */
+function exportSVG(){
+ const d=D(),dr=DR(),b=bounds(d)||{x0:0,x1:10,y0:0,y1:10},T=TH[S.theme]||TH.paper,m=materials(d);
+ const pad=2.5,bw=b.x1-b.x0+pad*2,bh=b.y1-b.y0+pad*2,Wd=1400,s=clamp(Math.min((Wd-80)/bw,1500/bh),10,70);
+ const top=96,dh=bh*s,v={s,ox:40+((Wd-80)-bw*s)/2-(b.x0-pad)*s,oy:top-(b.y0-pad)*s};
+ const fl=m.fl.map(([t,c])=>`${c} × ${t}`),pl=m.pl.map(([sz,ft])=>`${inch(sz)} pipe: ${Math.ceil(ft)} ft (${sticks(ft)})`);
+ const rows=Math.max(fl.length,pl.length,1),lh=30,listTop=top+dh+30,Ht=Math.round(listTop+60+rows*lh+40);
+ let h=draw(Wd,Ht,v,false);
+ const tx=(x,y,t,o='')=>`<text x="${x}" y="${y}" fill="${T.ink}" ${o}>${esc(t)}</text>`;
+ h+=`<rect width="${Wd}" height="${top-8}" fill="${T.bg}"/>`+tx(40,52,dr.name+(isWall(d)?' · Wall layout':' · Ground layout'),'font-size="34" font-weight="800"')+tx(Wd-40,52,new Date().toLocaleDateString(),'font-size="20" text-anchor="end" opacity=".7"');
+ h+=`<line x1="40" y1="${top-8}" x2="${Wd-40}" y2="${top-8}" stroke="${T.ink}" stroke-opacity=".25"/>`;
+ h+=`<rect y="${listTop-20}" width="${Wd}" height="${Ht-listTop+20}" fill="${T.bg}"/><line x1="40" y1="${listTop-20}" x2="${Wd-40}" y2="${listTop-20}" stroke="${T.ink}" stroke-opacity=".25"/>`;
+ h+=tx(40,listTop+24,'Fittings','font-size="24" font-weight="800"')+tx(760,listTop+24,'Pipe','font-size="24" font-weight="800"');
+ (fl.length?fl:['(none)']).forEach((t,i)=>h+=`<text x="40" y="${listTop+62+i*lh}" font-size="21" fill="${T.fit}" font-weight="600">${esc(t)}</text>`);
+ (pl.length?pl:['(none)']).forEach((t,i)=>h+=`<text x="760" y="${listTop+62+i*lh}" font-size="21" fill="${T.pipe}" font-weight="700">${esc(t)}</text>`);
+ return {svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${Wd}" height="${Ht}" viewBox="0 0 ${Wd} ${Ht}" font-family="Helvetica, Arial, sans-serif">${h}</svg>`,Wd,Ht};
+}
+async function exportImage(){
+ const {svg,Wd,Ht}=exportSVG();
+ openSheet(head('Picture')+'<p>Making the picture…</p>');
+ try{
+  const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();
+  const c=document.createElement('canvas'),sc=Math.min(2,4000/Ht);c.width=Wd*sc;c.height=Ht*sc;const x=c.getContext('2d');x.scale(sc,sc);x.drawImage(img,0,0);
+  const url=c.toDataURL('image/png'),blob=await new Promise(r=>c.toBlob(r,'image/png'));
+  const dl=window.claude&&window.claude.use?await window.claude.use('downloads').catch(()=>null):null;
+  const fname=((DR().name+(isWall()?' wall':' ground')).replace(/[^\w\- ]+/g,'').trim()||'pipe-layout')+'.png';
+  openSheet(head('Picture')+`<div class="prev"><img alt="Drawing with fittings list" src="${url}"></div>`+(dl?'<button class="btn pri wide" id="sv">Save picture</button>':'')+'<p>You can also press and hold the picture to save or share it.</p>',
+  el=>{const sv=el.querySelector('#sv');if(sv) sv.onclick=async()=>{try{await dl.save({filename:fname,data:blob});toast('Saved')}catch(e){if(e&&e.code!=='declined') toast('Saving was blocked here. Press and hold the picture instead.')}}});
+ }catch(e){openSheet(head('Picture')+'<p>The picture could not be made on this device.</p>')}
+}
+
+/* ---------- controls ---------- */
+function setTool(t){if(t!=='free'){sketch=[];skLive=null;skMove=false}S.tool=t;ymode=false;cur=null;wcur=null;prev=null;sel=null;saveLocal();render()}
+$('#tools').addEventListener('click',e=>{const b=e.target.closest('button');if(b) setTool(b.dataset.tool)});
+$('#ctx').addEventListener('click',e=>{const b=e.target.closest('button');if(!b) return;
+ if(b.dataset.size){S.size=+b.dataset.size;saveLocal();render()}
+ else if(b.dataset.fx){S.fx=b.dataset.fx;saveLocal();render()}
+ else if(b.dataset.skm){skMove=b.dataset.skm==='1';render()}
+ else if('skundo' in b.dataset){sketch.pop();render()}
+ else if('skclear' in b.dataset){sketch=[];render()}
+ else if('neat' in b.dataset) neaten();
+ else if('y' in b.dataset){const on=ymode||(cur&&cur.y45!=null);cur=null;prev=null;ymode=!on;render();if(ymode) toast('Tap the pipe where you want the wye')}
+ else if('end' in b.dataset){ymode=false;endRun()}});
+$('#undo').onclick=undo;$('#redo').onclick=redo;
+$('#listBtn').onclick=newSheet;$('#menuBtn').onclick=menuSheet;$('#nameBtn').onclick=drawingsSheet;
+$('#fit').onclick=()=>{fitView();render()};
+$('#liveMin').onclick=()=>{S.live=!S.live;saveLocal();render()};$('#liveOpen').onclick=()=>{if(S.ltab==='code'){codeTab=null;codeSheet()}else listSheet()};
+$('#tabList').onclick=()=>{S.ltab='list';S.live=true;saveLocal();render()};$('#tabCode').onclick=()=>{S.ltab='code';S.live=true;saveLocal();render()};
+$('#liveB').addEventListener('click',e=>{const c=e.target.closest('[data-at]');if(c) focusAt(c.dataset.at)});
+$('#views').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.view===DR().view) return;resetRun();DR().view=b.dataset.view;saveLocal();fitView();render()});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT') return;
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}
+ else if(e.key==='Escape'){if(!sheet.hidden) closeSheet();else endRun()}});
+new ResizeObserver(()=>req()).observe(cv);
+render();fitView();render();
+}
+</script>
+<script>
+if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+</script>
+</body>
+</html>

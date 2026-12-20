@@ -1184,15 +1184,15 @@ function drawingsSheet(){
 }
 function menuSheet(){
  openSheet(head('Menu')+
-  `<button class="btn pri wide" id="img">Save as picture</button><button class="btn wide" id="fl">Material list</button><button class="btn wide" id="cc">Code check</button><button class="btn wide" id="mv">Move layouts</button><button class="btn wide" id="mp">Price it out</button><button class="btn wide" id="mph">Layout from a photo</button>`+
+  `<button class="btn pri wide" id="img">Save as picture</button><button class="btn wide" id="fl">Material list</button><button class="btn wide" id="cc">Code check</button><button class="btn wide" id="mv">Move layouts</button><button class="btn wide" id="mp">Price it out</button><button class="btn wide" id="ms">Job summary</button><button class="btn wide" id="mph">Layout from a photo</button>`+
   `<h3>Look</h3><div class="row"><button class="chip ${S.theme==='paper'?'on':''}" data-th="paper">Paper</button><button class="chip ${S.theme==='blue'?'on':''}" data-th="blue">Blueprint</button></div>`+
   `<h3>90 turns list as</h3><div class="row"><button class="chip ${T90()==='45s'?'on':''}" data-t90="45s">45 + street 45</button><button class="chip ${T90()==='short'?'on':''}" data-t90="short">Short 90</button></div>`+
   `<div class="sw2"><span>Quick lengths (3, 5, 10 ft runs)</span><button class="chip ${S.qlen?'on':''}" id="tq">${S.qlen?'On':'Off'}</button></div>`+
   `<div class="sw2"><span>Fitting names on drawing</span><button class="chip ${S.fit?'on':''}" id="tf">${S.fit?'On':'Off'}</button></div>`+
   `<div class="sw2"><span>Pipe lengths on drawing</span><button class="chip ${S.lens?'on':''}" id="tl">${S.lens?'On':'Off'}</button></div>`+
-  `<h3>How it works</h3><details class="hw"><summary>Pipe</summary><p>Tap a start, then tap where it ends. Keep tapping to turn; turns snap to 90, 45 or 22½ and the fittings are added. Change size between taps for a reducer. Tap <b>End</b> when done.</p></details><details class="hw"><summary>Branch and Y off</summary><p>Start a pipe on an existing pipe to branch off it with a wye (a 90 branch is a wye + street 45). Or tap <b>Y off</b>, tap the pipe, then tap the side the branch goes.</p></details><details class="hw"><summary>Sketch</summary><p>Draw each run roughly with one finger, then tap <b>Make it neat</b>. Lines get straightened to 90 or 45 and close ends get joined. Then it asks the size of each run and what is at each open end. Marks on a pipe: <b>X</b> reducer, <b>circle</b> cleanout, <b>box</b> backwater valve. Tap <b>Move</b> to slide the screen.</p></details><details class="hw"><summary>Fixtures</summary><p>Pick one, then tap a pipe end. Stacks, toilets, lavs, sinks and washers get a 90 and 3 ft of riser pipe on the Ground layout. Toilets also get a closet flange, showers and tubs a p-trap. A backwater valve goes on a pipe; tap it in Edit for normally closed or open and the access box.</p></details><details class="hw"><summary>Edit</summary><p>Tap a pipe to change its size, set it short, medium or long, or type a measured length. Tap a fitting to switch a 90 between 45 + street 45 and short 90, or a branch between wye + street 45, combo and san tee.</p></details><details class="hw"><summary>Code check</summary><p>Tap <b>Code</b> on the list box. It flags things that look off (⚠), shows what checks out (✓) and lists what to watch for on that setup (•), from the 2021 Michigan Plumbing Code. Tap a flag to jump to it. On Ground, leave the end that goes to the sewer or main open (marked OUT) so it can follow the flow, and draw vent risers with the Stack fixture so it can measure trap to vent. On Wall, vents are pipes going up. It is a reminder, not an inspection.</p></details><details class="hw"><summary>Layout from a photo</summary><p>Tap <b>New</b>, then <b>Start from a photo</b>. Snap a rough sketch and it draws the runs, sizes and fixtures it can read as a new drawing, then tells you what it guessed. It needs Claude, so it works in the Pipe layout page in Claude. In the home screen app, take the photo there and bring it over with Move layouts.</p></details><details class="hw"><summary>Price it out</summary><p>When the layout is right, tap <b>All done · Price it out</b> at the bottom of the list box (or in the Menu). Every fitting and pipe goes in a cart priced from your ASR Price Book. A <b>?</b> means check it: a best match, or not on your price sheet yet (type a price and it counts). Change amounts, remove lines or add anything from the price sheet. Then the time and materials sheet adds labor and the totals (crew only), and it offers to make the customer invoice.</p></details><details class="hw"><summary>Ground and Wall</summary><p>Ground is the underground plan from above. Wall is the rough-in looking at the wall, with the floor line. The list adds both up.</p></details><details class="hw"><summary>Pipe lengths</summary><p>With Quick lengths on, a run counts as 3 ft (short), 5 ft (medium) or 10 ft (long) by how long you drew it. Past 15 ft it counts in 10 ft pieces. Grid squares are 1 ft.</p></details>`,
+  `<h3>How it works</h3><details class="hw"><summary>Pipe</summary><p>Tap a start, then tap where it ends. Keep tapping to turn; turns snap to 90, 45 or 22½ and the fittings are added. Change size between taps for a reducer. Tap <b>End</b> when done.</p></details><details class="hw"><summary>Branch and Y off</summary><p>Start a pipe on an existing pipe to branch off it with a wye (a 90 branch is a wye + street 45). Or tap <b>Y off</b>, tap the pipe, then tap the side the branch goes.</p></details><details class="hw"><summary>Sketch</summary><p>Draw each run roughly with one finger, then tap <b>Make it neat</b>. Lines get straightened to 90 or 45 and close ends get joined. Then it asks the size of each run and what is at each open end. Marks on a pipe: <b>X</b> reducer, <b>circle</b> cleanout, <b>box</b> backwater valve. Tap <b>Move</b> to slide the screen.</p></details><details class="hw"><summary>Fixtures</summary><p>Pick one, then tap a pipe end. Stacks, toilets, lavs, sinks and washers get a 90 and 3 ft of riser pipe on the Ground layout. Toilets also get a closet flange, showers and tubs a p-trap. A backwater valve goes on a pipe; tap it in Edit for normally closed or open and the access box.</p></details><details class="hw"><summary>Edit</summary><p>Tap a pipe to change its size, set it short, medium or long, or type a measured length. Tap a fitting to switch a 90 between 45 + street 45 and short 90, or a branch between wye + street 45, combo and san tee.</p></details><details class="hw"><summary>Code check</summary><p>Tap <b>Code</b> on the list box. It flags things that look off (⚠), shows what checks out (✓) and lists what to watch for on that setup (•), from the 2021 Michigan Plumbing Code. Tap a flag to jump to it. On Ground, leave the end that goes to the sewer or main open (marked OUT) so it can follow the flow, and draw vent risers with the Stack fixture so it can measure trap to vent. On Wall, vents are pipes going up. It is a reminder, not an inspection.</p></details><details class="hw"><summary>Layout from a photo</summary><p>Tap <b>New</b>, then <b>Start from a photo</b>. Snap a rough sketch and it draws the runs, sizes and fixtures it can read as a new drawing, then tells you what it guessed. It needs Claude, so it works in the Pipe layout page in Claude. In the home screen app, take the photo there and bring it over with Move layouts.</p></details><details class="hw"><summary>Price it out</summary><p>When the layout is right, tap <b>All done · Price it out</b> at the bottom of the list box (or in the Menu). Every fitting and pipe goes in a cart priced from your ASR Price Book. A <b>?</b> means check it: a best match, or not on your price sheet yet (type a price and it counts). Change amounts, remove lines or add anything from the price sheet. Then the time and materials sheet adds labor and the totals (crew only), and it offers to make the customer invoice. The last step is the job summary: one page with the date, the price, a picture of the layout and the parts list, to save or share.</p></details><details class="hw"><summary>Ground and Wall</summary><p>Ground is the underground plan from above. Wall is the rough-in looking at the wall, with the floor line. The list adds both up.</p></details><details class="hw"><summary>Pipe lengths</summary><p>With Quick lengths on, a run counts as 3 ft (short), 5 ft (medium) or 10 ft (long) by how long you drew it. Past 15 ft it counts in 10 ft pieces. Grid squares are 1 ft.</p></details>`,
  el=>{
-  el.querySelector('#img').onclick=exportImage;el.querySelector('#fl').onclick=listSheet;el.querySelector('#cc').onclick=()=>{codeTab=null;codeSheet()};el.querySelector('#mv').onclick=moveSheet;el.querySelector('#mp').onclick=priceSheet;el.querySelector('#mph').onclick=photoSheet;
+  el.querySelector('#img').onclick=exportImage;el.querySelector('#fl').onclick=listSheet;el.querySelector('#cc').onclick=()=>{codeTab=null;codeSheet()};el.querySelector('#mv').onclick=moveSheet;el.querySelector('#mp').onclick=priceSheet;el.querySelector('#ms').onclick=summarySheet;el.querySelector('#mph').onclick=photoSheet;
   el.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{S.theme=b.dataset.th;saveLocal();render();menuSheet()});
   el.querySelector('#tf').onclick=()=>{S.fit=!S.fit;saveLocal();render();menuSheet()};
   el.querySelector('#tq').onclick=()=>{S.qlen=!S.qlen;saveLocal();render();menuSheet()};
@@ -1340,7 +1340,7 @@ function moneyChanged(){const d=DR();d.updated=Date.now();d.edited=true;saveLoca
 async function copyText(t,ok){try{await navigator.clipboard.writeText(t);toast(ok||'Copied')}catch(e){
  const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();let done=false;try{done=document.execCommand('copy')}catch(e2){}ta.remove();toast(done?(ok||'Copied'):'Copy was blocked here')}}
 async function shareText(title,t){if(navigator.share){try{await navigator.share({title,text:t});return}catch(e){if(e&&e.name==='AbortError') return}}copyText(t)}
-var pg=null;function pageAgain(){if(pg==='price') priceSheet();else if(pg==='tm') tmSheet();else if(pg==='inv') invoiceSheet()}
+var pg=null;function pageAgain(){if(pg==='price') priceSheet();else if(pg==='tm') tmSheet();else if(pg==='inv') invoiceSheet();else if(pg==='sum') summarySheet()}
 const srcLine=()=>BOOK.src==='live'?'Prices from your ASR Price Book, read just now.':`Prices from a copy of your ASR Price Book from ${BOOK_DATE}.`+(/github\.io$/.test(location.hostname)?' The newest copy did not load.':' This page can\'t open the Price Book itself, so price edits made there after that date don\'t show here. The Pipe Layout app on your home screen reads the newest prices.');
 function openPage(name,html,bind){openSheet(html,el=>{sheet.dataset.pg=name;pg=name;if(bind) bind(el)})}
 
@@ -1392,7 +1392,7 @@ function tmSheet(){
   `<div class="row" style="margin-top:8px"><span class="lbl">Paying with card?</span><span class="seg"><button class="${!t.card?'on':''}" data-c="0">No</button><button class="${t.card?'on':''}" data-c="1">Yes +${pct(RATES.card)}%</button></span></div>`+
   `<div class="tot" id="tmt"></div>`+
   `<button class="btn wide" id="cpT">Copy this sheet</button><button class="btn wide" id="bkP">Back to the parts cart</button>`+
-  `<div class="ask"><b>Do you want to make an invoice with this?</b><div class="row"><button class="btn pri" id="mkI">Make invoice</button><button class="btn" data-close>Not now</button></div></div>`,
+  `<div class="ask"><b>Do you want to make an invoice with this?</b><div class="row"><button class="btn pri" id="mkI">Make invoice</button><button class="btn" id="noI">No, show the job summary</button></div></div>`,
  el=>{
   const fill=()=>{const t=totalsOf(dr);el.querySelector('#tmt').innerHTML=
    `<div><span>Parts at our cost${t.po.unpriced?` <i class="qm">?</i> ${t.po.unpriced} not priced`:''}</span><b>${money(t.cost)}</b></div>`+
@@ -1410,7 +1410,7 @@ function tmSheet(){
   el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{c.card=b.dataset.c==='1';moneyChanged();tmSheet()});
   el.querySelector('#cpT').onclick=()=>copyText(tmText(dr),'T&M sheet copied');
   el.querySelector('#bkP').onclick=priceSheet;
-  el.querySelector('#mkI').onclick=invoiceSheet;
+  el.querySelector('#mkI').onclick=invoiceSheet;el.querySelector('#noI').onclick=summarySheet;
  });
 }
 function bizOf(){S.biz=Object.assign({name:'ASR Plumbing',phone:'',addr:'',terms:''},S.biz||{});return S.biz}
@@ -1441,9 +1441,9 @@ function invoiceSheet(){
   `<h3>The customer sees</h3><div class="row"><span class="seg"><button class="${v.show!=='split'?'on':''}" data-sh="total">One total</button><button class="${v.show==='split'?'on':''}" data-sh="split">Labor and materials</button></span></div>`+
   (v.show!=='split'?f('iDesc','Line on the invoice',v.desc,'Plumbing rough-in, labor and materials'):'')+
   `<h3>Preview</h3><div id="ipv">${invoiceHTML(dr)}</div>`+
-  `<button class="btn pri wide" id="iSh">Share or copy the invoice</button><button class="btn wide" id="iPr">Print or save as PDF</button>`+
+  `<button class="btn wide" id="iSh">Share or copy the invoice</button><button class="btn wide" id="iPr">Print or save as PDF</button>`+
   `<details class="hw"><summary>Your business info on the invoice</summary>${f('bName','Business name',b.name,'ASR Plumbing')}${f('bPhone','Phone',b.phone,'(optional)')}${f('bAddr','Address',b.addr,'(optional)')}${f('bTerms','Payment terms or note',b.terms,'Like: Due on receipt (optional)')}</details>`+
-  `<button class="btn wide" id="iBk">Back to time and materials</button>`,
+  `<button class="btn pri wide" id="iDn">Done · Job summary</button><button class="btn wide" id="iBk">Back to time and materials</button>`,
  el=>{
   const pv=()=>{el.querySelector('#ipv').innerHTML=invoiceHTML(dr)};
   const bindV=(id,k)=>{const i=el.querySelector('#'+id);if(i) i.oninput=()=>{v[k]=i.value;moneyChanged();pv()}};
@@ -1453,7 +1453,7 @@ function invoiceSheet(){
   el.querySelectorAll('[data-sh]').forEach(x=>x.onclick=()=>{v.show=x.dataset.sh;moneyChanged();invoiceSheet()});
   el.querySelector('#iSh').onclick=()=>shareText('Invoice '+v.no,invoiceText(dr));
   el.querySelector('#iPr').onclick=()=>printInvoice(dr);
-  el.querySelector('#iBk').onclick=tmSheet;
+  el.querySelector('#iBk').onclick=tmSheet;el.querySelector('#iDn').onclick=summarySheet;
  });
 }
 async function printInvoice(dr){
@@ -1564,6 +1564,62 @@ function photoDone(r,o){
   notesHTML(o)+
   `<p>Look it over and fix anything in Edit. When it's right, tap <b>All done · Price it out</b> at the bottom of the list box.</p>`+
   `<button class="btn pri wide" data-close>Look it over</button>`);
+}
+
+/* ---------- job summary: one page with the price, date, picture of the job and the parts ---------- */
+function panelSVG(view,Wd,maxH){ // one layout drawn for the summary picture
+ const dr=DR(),keepV=dr.view,keepT=S.theme;dr.view=view;S.theme='paper';
+ try{const d=D(),b=bounds(d);if(!b||!d.pipes.length) return null;
+  const pad=1.5,bw=b.x1-b.x0+pad*2,bh=b.y1-b.y0+pad*2,s=clamp(Math.min((Wd-80)/bw,maxH/bh),8,60),dh=Math.round(bh*s);
+  const v={s,ox:40+((Wd-80)-bw*s)/2-(b.x0-pad)*s,oy:-(b.y0-pad)*s};
+  return {h:dh,svg:draw(Wd,dh,v,false)};
+ }finally{dr.view=keepV;S.theme=keepT}
+}
+function summarySVG(dr=DR()){
+ const T=TH.paper,Wd=1400,t=totalsOf(dr),v=MC(dr).inv,tx=(x,y,s,o='',f=T.ink)=>`<text x="${x}" y="${y}" fill="${f}" ${o}>${esc(s)}</text>`;
+ let y=0,h='';
+ const when=v&&v.date?fdate(v.date):new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+ h+=tx(40,58,dr.name,'font-size="38" font-weight="800"')+tx(Wd-40,58,when,'font-size="22" text-anchor="end" opacity=".75"');
+ const who=[v&&v.cust,v&&v.addr&&v.addr.replace(/\n/g,', '),v&&v.cust&&v.no?'Invoice '+v.no:''].filter(Boolean).join(' · ');
+ y=who?96:78;if(who) h+=tx(40,y,who,'font-size="22" opacity=".8"');
+ y+=18;h+=`<line x1="40" y1="${y}" x2="${Wd-40}" y2="${y}" stroke="${T.ink}" stroke-opacity=".25"/>`;y+=14;
+ for(const [view,label] of [['ground','Ground layout'],['wall','Wall layout']]){const p=panelSVG(view,Wd,view==='ground'?900:620);if(!p) continue;
+  h+=tx(40,y+30,label,'font-size="22" font-weight="700" opacity=".7"');y+=40;h+=`<svg x="0" y="${y}" width="${Wd}" height="${p.h}" viewBox="0 0 ${Wd} ${p.h}">${p.svg}</svg>`;y+=p.h+16}
+ h+=`<line x1="40" y1="${y}" x2="${Wd-40}" y2="${y}" stroke="${T.ink}" stroke-opacity=".25"/>`;y+=46;
+ const rows=[['Parts at our cost',money(t.cost)],[`Tax ${pct(RATES.tax)}%`,money(t.tax)],[`Parts billed (×${RATES.markup})`,money(t.bill)],[`Labor: ${qfmt(t.hrs)} hr × $${t.rate} (${t.techs} tech${t.techs==='2'?'s':''})`,money(t.labor)]];
+ if(t.card) rows.push([`Card fee ${pct(RATES.card)}%`,money(t.cardFee)]);
+ h+=tx(40,y,'Price','font-size="26" font-weight="800"');y+=40;
+ for(const [k,x] of rows){h+=tx(40,y,k,'font-size="23"')+tx(700,y,x,'font-size="23" text-anchor="end" font-weight="600"');y+=34}
+ h+=tx(40,y+10,'Job total','font-size="30" font-weight="800"')+tx(700,y+10,money(t.grand),'font-size="30" text-anchor="end" font-weight="800"','#1652c8');y+=50;
+ h+=tx(40,y,`Markup kept on parts: ${money(t.keep)}`,'font-size="20" opacity=".65"');y+=28;
+ const n=t.po.guesses+t.po.unpriced;if(n){h+=tx(40,y,`${n} part line${n>1?'s':''} marked ? to check`+(t.po.unpriced?`, ${t.po.unpriced} not priced`:''),'font-size="20"','#c27a00');y+=28}
+ // parts list beside the price on wide space, then below
+ const parts=[...t.po.live.map(l=>`${qfmt(l.qty)} - ${lineName(l.it)}${l.guess?' ?':''}`),...t.po.mLive.map(x=>`${qfmt(x.qty)} - ${x.t} ?`)];
+ let py=y+30;h+=tx(40,py,'Parts','font-size="26" font-weight="800"');py+=38;
+ const half=Math.ceil(parts.length/2);parts.forEach((s,i)=>{const col=i<half?0:1,row=col?i-half:i;h+=tx(40+col*670,py+row*30,s.length>52?s.slice(0,51)+'…':s,'font-size="20"')});
+ const Ht=Math.round(py+Math.max(1,half)*30+30);
+ return {svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${Wd}" height="${Ht}" viewBox="0 0 ${Wd} ${Ht}" font-family="Helvetica, Arial, sans-serif"><rect width="${Wd}" height="${Ht}" fill="${T.bg}"/>${h}</svg>`,Wd,Ht};
+}
+function summaryText(dr=DR()){
+ const t=totalsOf(dr),v=MC(dr).inv;
+ return `${dr.name} - job summary\n${v&&v.date?fdate(v.date):new Date().toLocaleDateString()}`+(v&&v.cust?`\nCustomer: ${v.cust}${v.addr?', '+v.addr.replace(/\n/g,', '):''}${v.no?'\nInvoice '+v.no:''}`:'')+`\n\n`+
+  `Parts at our cost: ${money(t.cost)}\nTax: ${money(t.tax)}\nParts billed (x${RATES.markup}): ${money(t.bill)}\nLabor: ${money(t.labor)} (${qfmt(t.hrs)} hrs x $${t.rate})\n`+(t.card?`Card fee: ${money(t.cardFee)}\n`:'')+`Job total: ${money(t.grand)}\nMarkup kept on parts: ${money(t.keep)}\n\n`+partsText(dr);
+}
+async function summarySheet(){
+ const dr=DR(),t=totalsOf(dr);
+ openPage('sum',head('Job summary')+'<p>Making the summary…</p>');
+ let url='',blob=null;
+ try{const {svg,Wd,Ht}=summarySVG(dr),img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();
+  const c=document.createElement('canvas'),sc=Math.min(1.5,6000/Ht);c.width=Wd*sc;c.height=Ht*sc;const x=c.getContext('2d');x.scale(sc,sc);x.drawImage(img,0,0);
+  url=c.toDataURL('image/png');blob=await new Promise(r=>c.toBlob(r,'image/png'))}catch(e){}
+ const dl=window.claude&&window.claude.use?await window.claude.use('downloads').catch(()=>null):null;
+ const fname=(dr.name.replace(/[^\w\- ]+/g,'').trim()||'job')+' summary.png';
+ openPage('sum',head('Job summary')+
+  `<div class="tot"><div><span>${esc(dr.name)}</span><b>${esc(MC(dr).inv&&MC(dr).inv.date?fdate(MC(dr).inv.date):new Date().toLocaleDateString())}</b></div><div><span>Parts billed</span><b>${money(t.bill)}</b></div><div><span>Labor (${qfmt(t.hrs)} hr)</span><b>${money(t.labor)}</b></div>${t.card?`<div><span>Card fee</span><b>${money(t.cardFee)}</b></div>`:''}<div class="grand"><span>Job total</span><b>${money(t.grand)}</b></div></div>`+
+  (url?`<div class="prev"><img alt="Job summary with the layout, price and parts" src="${url}"></div>`+(dl&&blob?'<button class="btn pri wide" id="svS">Save summary picture</button>':'')+'<p>Press and hold the picture to save or share it.</p>':'<p>The picture could not be made on this device. Copy the summary instead.</p>')+
+  `<button class="btn wide" id="cpS">Share or copy the summary</button><button class="btn wide" id="bkS">Back to time and materials</button>`,
+ el=>{const sv=el.querySelector('#svS');if(sv) sv.onclick=async()=>{try{await dl.save({filename:fname,data:blob});toast('Saved')}catch(e){if(e&&e.code!=='declined') toast('Saving was blocked here. Press and hold the picture instead.')}};
+  el.querySelector('#cpS').onclick=()=>shareText(dr.name+' job summary',summaryText(dr));el.querySelector('#bkS').onclick=tmSheet});
 }
 
 {const st=document.createElement('style');st.textContent=INV_CSS;document.head.appendChild(st)}

@@ -105,6 +105,26 @@ ul.list li em{font-style:normal;color:var(--mut);font-size:13px;white-space:nowr
 .prev img{width:100%;border:1px solid var(--line);border-radius:8px;-webkit-touch-callout:default}
 .toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:18px;font-size:14px;z-index:9;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){.panel{animation:up .18s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.6}}}
+
+#live .lb .lp{display:block;padding:2px 0}#live .lb .lp div{display:flex;justify-content:space-between;gap:6px;padding:1px 0}#live .lb .lp b{color:var(--ink);min-width:0}
+#live .lb .lpb{display:block;width:100%;margin-top:6px;height:34px;border-radius:9px;background:var(--acc);color:#fff;font-weight:700;font-size:12.5px}
+.qm{font-style:normal;display:inline-grid;place-items:center;width:17px;height:17px;border-radius:9px;background:#c27a00;color:#fff;font-size:11px;font-weight:800;vertical-align:1px}
+ul.cart li.pr{align-items:center;gap:8px}ul.cart li.pr input[type=number]{width:62px;flex:none;height:38px;text-align:center;padding:0 4px}
+ul.cart li.pr span{display:flex;flex-direction:column;flex:1}ul.cart li.pr span b{color:var(--ink);text-align:left;min-width:0;font-weight:600}ul.cart li.pr span em{white-space:normal;font-size:12.5px}
+ul.cart li.pr strong{font-variant-numeric:tabular-nums;white-space:nowrap}ul.cart li.pr .pin{width:78px}
+ul.cart li.off span b,ul.cart li.off input{opacity:.45;text-decoration:line-through}
+.rm{width:34px;height:34px;border-radius:17px;background:var(--chip);flex:none}
+.addi{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;padding:2px 0}.addi em{font-style:normal;color:var(--mut);font-size:12.5px}
+.tot{margin:14px 0 6px;border:1px solid var(--line);border-radius:12px;padding:6px 12px}.tot div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.tot div:last-child{border-bottom:0}
+.tot b{font-variant-numeric:tabular-nums;white-space:nowrap}.tot .big{font-weight:700}.tot .grand{font-size:18px;font-weight:800;color:var(--acc2)}.tot .keep{color:var(--mut);font-size:13px}
+.crew{font-weight:700;color:#c27a00!important}.warn{color:#c27a00!important}
+.ask{margin-top:16px;padding:12px;border-radius:12px;background:var(--chip)}.ask b{display:block;margin-bottom:4px}
+.row.hrs input{width:90px;text-align:center}
+label.fld{display:block;margin-top:8px}label.fld span{display:block;font-size:12.5px;color:var(--mut);margin-bottom:3px}input[type=date]{font:inherit;font-size:16px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;width:100%}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lnk{display:flex;align-items:center;justify-content:center;text-decoration:none}a.btn.pri{color:#fff}
+#printArea{display:none}
+@media print{body{display:block;height:auto;overflow:visible;background:#fff}body>*:not(#printArea){display:none!important}#printArea{display:block}#printArea .inv{border:0}}
 </style>
 </head>
 <body>
@@ -192,7 +212,7 @@ function loadLocal(){
  store.del=store.del||[];
  for(const k in store.drawings){if(!valid(store.drawings[k])) delete store.drawings[k];else ensure(store.drawings[k])}
  if(!store.drawings[store.cur]){const k=Object.keys(store.drawings)[0];if(k) store.cur=k;else{const d=blank('Layout 1');store.drawings[d.id]=d;store.cur=d.id}}
- store.settings=Object.assign({theme:'paper',fit:true,lens:false,stick:10,size:4,tool:'pipe',fx:'co',turn90:'45s',qlen:true,live:true,ltab:'list'},store.settings);
+ store.settings=Object.assign({theme:'paper',fit:true,lens:false,stick:10,size:4,tool:'pipe',fx:'co',turn90:'45s',qlen:true,live:true,ltab:'list',p3:'30',p2:'foam',xp:{}},store.settings);
 }
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){}}
 loadLocal();
@@ -952,7 +972,7 @@ function renderLive(){
  if(code){$('#liveB').innerHTML=codeLiveHTML(d);return}
  let h=m.pl.map(([sz,ft])=>`<div class="pp"><b>${short(sz)}</b><span>${Math.ceil(ft)} ft</span></div>`).join('');
  h+=m.fl.map(([t,c])=>`<div><b>${c}</b><span>${esc(t)}</span></div>`).join('');
- $('#liveB').innerHTML=h||'<div><em>Lay pipe and the material shows up here.</em></div>';
+ $('#liveB').innerHTML=(h||'<div><em>Lay pipe and the material shows up here.</em></div>')+(DR().pipes.length||DR().wall.pipes.length?'<button class="lpb" data-go="price">All done · Price it out</button>':'');
 }
 function hint(){
  let t='';const pf=prev&&S.tool==='pipe';
@@ -1050,8 +1070,8 @@ function tap(p){
 
 /* ---------- sheets ---------- */
 const sheet=$('#sheet'),sb=$('#sb');
-function openSheet(html,bind){sheet.classList.remove('rv');sb.innerHTML=html;sheet.hidden=false;sheet.querySelector('.panel').scrollTop=0;if(bind) bind(sb)}
-function closeSheet(){sheet.hidden=true;sheet.classList.remove('rv');rv=null;sb.innerHTML='';if(sel){sel=null;render()}}
+function openSheet(html,bind){sheet.classList.remove('rv');delete sheet.dataset.pg;pg=null;sb.innerHTML=html;sheet.hidden=false;sheet.querySelector('.panel').scrollTop=0;if(bind) bind(sb)}
+function closeSheet(){sheet.hidden=true;delete sheet.dataset.pg;pg=null;sheet.classList.remove('rv');rv=null;sb.innerHTML='';if(sel){sel=null;render()}}
 sheet.addEventListener('click',e=>{if(e.target===sheet||e.target.closest('[data-close]')) closeSheet()});
 const head=t=>`<h2><span>${t}</span><button class="x" data-close aria-label="Close">×</button></h2>`;
 function toast(t){const el=document.createElement('div');el.className='toast';el.textContent=t;document.body.appendChild(el);setTimeout(()=>el.remove(),1800)}
@@ -1073,8 +1093,8 @@ function listSheet(){
   `<h3>Pipe</h3>`+(m.pl.length?`<ul class="list">${m.pl.map(([s,ft])=>`<li><b>${inch(s)}</b><span>${fmtLen(ft)}</span><em>${sticks(ft)}</em></li>`).join('')}</ul>`:'<p>No pipe yet.</p>')+
   `<div class="row" style="margin-top:10px"><span class="lbl">Stick length</span><button class="chip ${S.stick===10?'on':''}" data-stick="10">10'</button><button class="chip ${S.stick===20?'on':''}" data-stick="20">20'</button></div>`+
   `<p>${S.qlen?'Each straight run counts as 3, 5 or 10 ft by how long you drew it (Edit a pipe to change one).':'Lengths come from the drawing.'} A typed length always wins. 90 turns list as ${T90()==='short'?'short 90s':'a 45 plus a street 45'}. Check fittings against code before you buy.</p>`+
-  `<button class="btn pri wide" id="copyL">Copy list</button>`,
- el=>{el.querySelector('#copyL').onclick=async()=>{try{await navigator.clipboard.writeText(listText());toast('List copied')}catch(e){toast('Copy was blocked here')}};
+  `<button class="btn pri wide" id="goP">All done · Price it out</button><button class="btn wide" id="copyL">Copy list</button>`,
+ el=>{el.querySelector('#goP').onclick=priceSheet;el.querySelector('#copyL').onclick=async()=>{try{await navigator.clipboard.writeText(listText());toast('List copied')}catch(e){toast('Copy was blocked here')}};
   el.querySelectorAll('[data-stick]').forEach(b=>b.onclick=()=>{S.stick=+b.dataset.stick;saveLocal();listSheet()});
   el.querySelectorAll('[data-lt]').forEach(b=>b.onclick=()=>{listTab=b.dataset.lt;listSheet()})});
 }
@@ -1134,12 +1154,12 @@ function newSheet(){
  openSheet(head('New or clear')+
   `<h3>Start a new drawing</h3><input type="text" id="nn" maxlength="50" placeholder="Job name or address (optional)">`+
   `<button class="btn pri wide" id="nnGo">Start new drawing</button>`+
-  `<p>${esc(dr.name)} stays saved. Tap the name at the top to open it again.</p>`+
+  `<button class="btn wide" id="nPh">Start from a photo of a sketch</button>`+`<p>${esc(dr.name)} stays saved. Tap the name at the top to open it again.</p>`+
   `<h3>Clear the screen</h3>`+
   (g||w?`<button class="btn wide" id="clHere">Clear the ${here} layout</button>`+(g&&w?'<button class="btn wide" id="clBoth">Clear Ground and Wall</button>':'')+'<p>Clears this drawing. Undo brings it back.</p>':'<p>Nothing on this drawing yet.</p>'),
  el=>{
   const go=()=>startNew(el.querySelector('#nn').value.trim());
-  el.querySelector('#nnGo').onclick=go;el.querySelector('#nn').onkeydown=e=>{if(e.key==='Enter') go()};
+  el.querySelector('#nnGo').onclick=go;el.querySelector('#nPh').onclick=photoSheet;el.querySelector('#nn').onkeydown=e=>{if(e.key==='Enter') go()};
   const ch=el.querySelector('#clHere');if(ch) ch.onclick=()=>{if(!hasStuff(dr.view==='wall'?dr.wall:dr)){toast('The '+here+' layout is already empty');return}clearSheets(dr.view)};
   const cb=el.querySelector('#clBoth');if(cb) cb.onclick=()=>clearSheets('both');
  });
@@ -1164,15 +1184,15 @@ function drawingsSheet(){
 }
 function menuSheet(){
  openSheet(head('Menu')+
-  `<button class="btn pri wide" id="img">Save as picture</button><button class="btn wide" id="fl">Material list</button><button class="btn wide" id="cc">Code check</button><button class="btn wide" id="mv">Move layouts</button>`+
+  `<button class="btn pri wide" id="img">Save as picture</button><button class="btn wide" id="fl">Material list</button><button class="btn wide" id="cc">Code check</button><button class="btn wide" id="mv">Move layouts</button><button class="btn wide" id="mp">Price it out</button><button class="btn wide" id="mph">Layout from a photo</button>`+
   `<h3>Look</h3><div class="row"><button class="chip ${S.theme==='paper'?'on':''}" data-th="paper">Paper</button><button class="chip ${S.theme==='blue'?'on':''}" data-th="blue">Blueprint</button></div>`+
   `<h3>90 turns list as</h3><div class="row"><button class="chip ${T90()==='45s'?'on':''}" data-t90="45s">45 + street 45</button><button class="chip ${T90()==='short'?'on':''}" data-t90="short">Short 90</button></div>`+
   `<div class="sw2"><span>Quick lengths (3, 5, 10 ft runs)</span><button class="chip ${S.qlen?'on':''}" id="tq">${S.qlen?'On':'Off'}</button></div>`+
   `<div class="sw2"><span>Fitting names on drawing</span><button class="chip ${S.fit?'on':''}" id="tf">${S.fit?'On':'Off'}</button></div>`+
   `<div class="sw2"><span>Pipe lengths on drawing</span><button class="chip ${S.lens?'on':''}" id="tl">${S.lens?'On':'Off'}</button></div>`+
-  `<h3>How it works</h3><details class="hw"><summary>Pipe</summary><p>Tap a start, then tap where it ends. Keep tapping to turn; turns snap to 90, 45 or 22½ and the fittings are added. Change size between taps for a reducer. Tap <b>End</b> when done.</p></details><details class="hw"><summary>Branch and Y off</summary><p>Start a pipe on an existing pipe to branch off it with a wye (a 90 branch is a wye + street 45). Or tap <b>Y off</b>, tap the pipe, then tap the side the branch goes.</p></details><details class="hw"><summary>Sketch</summary><p>Draw each run roughly with one finger, then tap <b>Make it neat</b>. Lines get straightened to 90 or 45 and close ends get joined. Then it asks the size of each run and what is at each open end. Marks on a pipe: <b>X</b> reducer, <b>circle</b> cleanout, <b>box</b> backwater valve. Tap <b>Move</b> to slide the screen.</p></details><details class="hw"><summary>Fixtures</summary><p>Pick one, then tap a pipe end. Stacks, toilets, lavs, sinks and washers get a 90 and 3 ft of riser pipe on the Ground layout. Toilets also get a closet flange, showers and tubs a p-trap. A backwater valve goes on a pipe; tap it in Edit for normally closed or open and the access box.</p></details><details class="hw"><summary>Edit</summary><p>Tap a pipe to change its size, set it short, medium or long, or type a measured length. Tap a fitting to switch a 90 between 45 + street 45 and short 90, or a branch between wye + street 45, combo and san tee.</p></details><details class="hw"><summary>Code check</summary><p>Tap <b>Code</b> on the list box. It flags things that look off (⚠), shows what checks out (✓) and lists what to watch for on that setup (•), from the 2021 Michigan Plumbing Code. Tap a flag to jump to it. On Ground, leave the end that goes to the sewer or main open (marked OUT) so it can follow the flow, and draw vent risers with the Stack fixture so it can measure trap to vent. On Wall, vents are pipes going up. It is a reminder, not an inspection.</p></details><details class="hw"><summary>Ground and Wall</summary><p>Ground is the underground plan from above. Wall is the rough-in looking at the wall, with the floor line. The list adds both up.</p></details><details class="hw"><summary>Pipe lengths</summary><p>With Quick lengths on, a run counts as 3 ft (short), 5 ft (medium) or 10 ft (long) by how long you drew it. Past 15 ft it counts in 10 ft pieces. Grid squares are 1 ft.</p></details>`,
+  `<h3>How it works</h3><details class="hw"><summary>Pipe</summary><p>Tap a start, then tap where it ends. Keep tapping to turn; turns snap to 90, 45 or 22½ and the fittings are added. Change size between taps for a reducer. Tap <b>End</b> when done.</p></details><details class="hw"><summary>Branch and Y off</summary><p>Start a pipe on an existing pipe to branch off it with a wye (a 90 branch is a wye + street 45). Or tap <b>Y off</b>, tap the pipe, then tap the side the branch goes.</p></details><details class="hw"><summary>Sketch</summary><p>Draw each run roughly with one finger, then tap <b>Make it neat</b>. Lines get straightened to 90 or 45 and close ends get joined. Then it asks the size of each run and what is at each open end. Marks on a pipe: <b>X</b> reducer, <b>circle</b> cleanout, <b>box</b> backwater valve. Tap <b>Move</b> to slide the screen.</p></details><details class="hw"><summary>Fixtures</summary><p>Pick one, then tap a pipe end. Stacks, toilets, lavs, sinks and washers get a 90 and 3 ft of riser pipe on the Ground layout. Toilets also get a closet flange, showers and tubs a p-trap. A backwater valve goes on a pipe; tap it in Edit for normally closed or open and the access box.</p></details><details class="hw"><summary>Edit</summary><p>Tap a pipe to change its size, set it short, medium or long, or type a measured length. Tap a fitting to switch a 90 between 45 + street 45 and short 90, or a branch between wye + street 45, combo and san tee.</p></details><details class="hw"><summary>Code check</summary><p>Tap <b>Code</b> on the list box. It flags things that look off (⚠), shows what checks out (✓) and lists what to watch for on that setup (•), from the 2021 Michigan Plumbing Code. Tap a flag to jump to it. On Ground, leave the end that goes to the sewer or main open (marked OUT) so it can follow the flow, and draw vent risers with the Stack fixture so it can measure trap to vent. On Wall, vents are pipes going up. It is a reminder, not an inspection.</p></details><details class="hw"><summary>Layout from a photo</summary><p>Tap <b>New</b>, then <b>Start from a photo</b>. Snap a rough sketch and it draws the runs, sizes and fixtures it can read as a new drawing, then tells you what it guessed. It needs Claude, so it works in the Pipe layout page in Claude. In the home screen app, take the photo there and bring it over with Move layouts.</p></details><details class="hw"><summary>Price it out</summary><p>When the layout is right, tap <b>All done · Price it out</b> at the bottom of the list box (or in the Menu). Every fitting and pipe goes in a cart priced from your ASR Price Book. A <b>?</b> means check it: a best match, or not on your price sheet yet (type a price and it counts). Change amounts, remove lines or add anything from the price sheet. Then the time and materials sheet adds labor and the totals (crew only), and it offers to make the customer invoice.</p></details><details class="hw"><summary>Ground and Wall</summary><p>Ground is the underground plan from above. Wall is the rough-in looking at the wall, with the floor line. The list adds both up.</p></details><details class="hw"><summary>Pipe lengths</summary><p>With Quick lengths on, a run counts as 3 ft (short), 5 ft (medium) or 10 ft (long) by how long you drew it. Past 15 ft it counts in 10 ft pieces. Grid squares are 1 ft.</p></details>`,
  el=>{
-  el.querySelector('#img').onclick=exportImage;el.querySelector('#fl').onclick=listSheet;el.querySelector('#cc').onclick=()=>{codeTab=null;codeSheet()};el.querySelector('#mv').onclick=moveSheet;
+  el.querySelector('#img').onclick=exportImage;el.querySelector('#fl').onclick=listSheet;el.querySelector('#cc').onclick=()=>{codeTab=null;codeSheet()};el.querySelector('#mv').onclick=moveSheet;el.querySelector('#mp').onclick=priceSheet;el.querySelector('#mph').onclick=photoSheet;
   el.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{S.theme=b.dataset.th;saveLocal();render();menuSheet()});
   el.querySelector('#tf').onclick=()=>{S.fit=!S.fit;saveLocal();render();menuSheet()};
   el.querySelector('#tq').onclick=()=>{S.qlen=!S.qlen;saveLocal();render();menuSheet()};
@@ -1207,6 +1227,346 @@ function moveSheet(){
   const c=el.querySelector('#mvc');if(c) c.onclick=async()=>{const ta=el.querySelector('#mvt');try{await navigator.clipboard.writeText(code);toast('Copied')}catch(e){ta.focus();ta.select();try{document.execCommand('copy')?toast('Copied'):toast('Press and hold the code to copy it')}catch(e2){toast('Press and hold the code to copy it')}}};
   el.querySelector('#mva').onclick=()=>{const n=importCode(el.querySelector('#mvp').value);if(n<0) toast('That code didn\'t work. Copy it again.');else{closeSheet();toast(n?`Added ${n} layout${n===1?'':'s'}`:'Those layouts are already here')}};
  })}
+
+
+/* ---------- price it out: the ASR Price Book, the parts cart, the crew T&M sheet and the invoice ---------- */
+const BOOK_SNAP={"cats":["1/2\" Pipe","1/2\" Sweat","1/2\" Pro Press","1/2\" Pro Pex","1/2\" Black","3/4\" Pipe","3/4\" Sweat","3/4\" Pro Press","3/4\" Pro Pex","3/4\" Black","1\" Pipe","1\" Sweat","1\" Pro Press","1\" Pro Pex","1\" Black","1-1/2\" PVC DWV","2\" PVC DWV","3\" PVC SCH 40","3\" DWV SCH 30","4\" PVC","1/2\" MegaPress-G","3/4\" MegaPress-G","1\" MegaPress-G","Supports","Finish Connections","Fixtures","ASR Water Heater Flat Rate","Pumps","Valves","Garbage Disposals","Service Equipment"],"items":[[0,"Counter Strike pipe","ft",4.5],[0,"M copper pipe","ft",2.24],[0,"L copper pipe","ft",3.01],[0,"PEX pipe","ft",0.75],[0,"Black pipe","ft",1.75],[1,"90° elbow","ea",1.06],[1,"St. 90° elbow","ea",1.6],[1,"45° elbow","ea",1.92],[1,"St. 45° elbow","ea",2.28],[1,"Coupling","ea",0.79],[1,"Tee","ea",1.79],[1,"Female adapter","ea",3.48],[1,"Male adapter","ea",2.19],[1,"Gate valve","ea",12.54],[1,"Ball valve","ea",8.61],[1,"Male boiler drain","ea",9.4],[1,"Cap","ea",0.77],[1,"Swt x pro pex","ea",2.95],[1,"Swt x female drop ear","ea",2.96],[2,"90° elbow","ea",2.85],[2,"St. 90° elbow","ea",2.76],[2,"Coupling","ea",2.56],[2,"Slip coupling","ea",6.33],[2,"45° elbow","ea",3.44],[2,"St. 45° elbow","ea",2.71],[2,"Tee","ea",4.33],[2,"Male adapter","ea",3.29],[2,"Female adapter","ea",4.1],[2,"Ball valve","ea",35.78],[2,"Cap","ea",5.43],[3,"90° elbow","ea",1.72],[3,"Coupling","ea",1.4],[3,"Ball valve","ea",11.54],[3,"Rings","ea",0.24],[3,"IPS drop ear","ea",11.54],[3,"Female adapter","ea",8.41],[3,"Male adapter","ea",4.09],[3,"Plug","ea",1.11],[3,"Pro press x pro pex","ea",4.69],[4,"90° elbow","ea",1.1],[4,"St. 90° elbow","ea",2.3],[4,"Tee","ea",1.43],[4,"Union","ea",5.16],[4,"Cap","ea",1.17],[4,"IPS ball valve","ea",11.55],[4,"Nipple","ea",1.83],[4,"Plug","ea",1.08],[4,"45° elbow","ea",2.08],[4,"Gas cock","ea",9.46],[4,"Male counter strike","ea",16.54],[4,"Coupling","ea",1.58],[5,"M copper pipe","ft",3.62],[5,"L copper pipe","ft",4.92],[5,"PEX pipe","ft",0.78],[5,"Black pipe","ft",1.71],[5,"Counter Strike pipe","ft",5.33],[6,"90° elbow","ea",4.53],[6,"St. 90° elbow","ea",3.38],[6,"45° elbow","ea",3.25],[6,"St. 45° elbow","ea",3.29],[6,"Coupling","ea",1.58],[6,"Slip coupling","ea",2.16],[6,"Tee","ea",4.3],[6,"3/4×3/4×1/2 tee","ea",4.1],[6,"3/4×1/2×3/4 tee","ea",5.03],[6,"Cap","ea",1.42],[6,"3/4×1/2 coupling","ea",2.8],[6,"Female adapter","ea",4.76],[6,"Male adapter","ea",3.67],[6,"Wing L","ea",9.16],[6,"Swt x IPS wing L","ea",11.73],[6,"Ball valve","ea",20.09],[6,"Gate valve","ea",24.37],[6,"Male boiler drain","ea",12.37],[7,"90° elbow","ea",4.59],[7,"St. 90° elbow","ea",4.78],[7,"Coupling","ea",3.88],[7,"Slip coupling","ea",8.32],[7,"Tee","ea",7.58],[7,"3/4×3/4×1/2 tee","ea",6.62],[7,"3/4×1/2×3/4 tee","ea",13.08],[7,"3/4×1/2×1/2 tee","ea",12.13],[7,"3/4×1/2 coupling","ea",11.72],[7,"Ball valve","ea",35.18],[7,"Female adapter","ea",6.38],[7,"Male adapter","ea",5.89],[7,"45° elbow","ea",4.04],[7,"St. 45° elbow","ea",3.84],[7,"Cap","ea",9.32],[7,"3/4×1/2 bush","ea",3.02],[7,"Pro press x pro pex","ea",8.31],[8,"90° elbow","ea",2.16],[8,"Coupling","ea",1.66],[8,"Male adapter","ea",7.34],[8,"Female adapter","ea",9.85],[8,"Swt adapter","ea",7.22],[8,"Plug","ea",1.71],[8,"Ball valve","ea",18.45],[8,"Rings","ea",0.47],[8,"3/4×1/2 coupling","ea",2.93],[8,"Tee","ea",2.8],[8,"3/4×3/4×1/2 tee","ea",2.27],[8,"3/4×1/2×1/2 tee","ea",2.7],[8,"3/4×1/2×3/4 tee","ea",2.8],[9,"90° elbow","ea",1.41],[9,"Coupling","ea",1.89],[9,"Cap","ea",1.6],[9,"Union","ea",6.14],[9,"3/4×1/2 coupling","ea",1.89],[9,"Plug","ea",1.16],[9,"Tee","ea",2.18],[9,"3/4×1/2 bush","ea",1.91],[9,"Nipple","ea",3.4],[9,"45° elbow","ea",2.53],[9,"St. 90° elbow","ea",2.57],[9,"St. 45° elbow","ea",4.34],[9,"3/4×3/4×1/2 tee","ea",3.37],[9,"3/4×1/2×1/2 tee","ea",3.75],[9,"3/4×1/2×3/4 tee","ea",4.32],[9,"Male x Counter Strike","ea",24.13],[10,"M copper pipe","ft",5.52],[10,"L copper pipe","ft",7.23],[10,"PEX pipe","ft",1.64],[10,"Black pipe","ft",1.81],[10,"Counter Strike pipe","ft",6.85],[11,"90° elbow","ea",5.75],[11,"St. 90° elbow","ea",8.66],[11,"45° elbow","ea",8.17],[11,"St. 45° elbow","ea",11],[11,"Coupling","ea",3.15],[11,"Slip coupling","ea",4.54],[11,"Male adapter","ea",9.38],[11,"Female adapter","ea",10.88],[11,"Gate valve","ea",24.68],[11,"Ball valve","ea",30.34],[11,"1×1×1/2 tee","ea",13.2],[11,"Tee","ea",12.9],[11,"1×1/2×1 tee","ea",15.7],[11,"1×1×3/4 tee","ea",13.2],[11,"1×3/4×3/4 tee","ea",15.7],[11,"1×1/2 bush","ea",5.49],[11,"1×3/4 bush","ea",4.3],[12,"90° elbow","ea",9.15],[12,"St. 90° elbow","ea",10.91],[12,"45° elbow","ea",12.84],[12,"St. 45° elbow","ea",12.52],[12,"Coupling","ea",7.77],[12,"Slip coupling","ea",10.57],[12,"Male adapter","ea",10.98],[12,"Female adapter","ea",12.2],[12,"Ball valve","ea",46.93],[12,"Tee","ea",13.89],[12,"Cap","ea",14.36],[12,"1×3/4 bush","ea",7.94],[12,"1×3/4 coupling","ea",13.69],[13,"90° elbow","ea",4.52],[13,"Coupling","ea",2.45],[13,"Plug","ea",2.46],[13,"Rings","ea",1.01],[13,"Tee","ea",5.09],[13,"Ball valve","ea",29.08],[13,"Male adapter","ea",15.13],[13,"Female adapter","ea",20.44],[13,"Swt adapter","ea",11.07],[13,"IPS drop ear","ea",37.96],[13,"1×3/4 coupling","ea",3.8],[13,"Press x Pex adapter","ea",14.69],[14,"90° elbow","ea",2.48],[14,"St. 90° elbow","ea",3.69],[14,"Coupling","ea",2.86],[14,"Union","ea",8.02],[14,"Tee","ea",3.85],[14,"45° elbow","ea",3.23],[14,"St. 45° elbow","ea",5.04],[14,"1×3/4 coupling","ea",2.93],[14,"1×1/2 coupling","ea",3.15],[14,"Nipple","ea",1.67],[14,"Counter Strike adapter","ea",38.11],[15,"Foam core pipe","ft",0.66],[15,"90° elbow","ea",0.96],[15,"St. 90° elbow","ea",1.24],[15,"45° elbow","ea",0.94],[15,"St. 45° elbow","ea",0.9],[15,"Coupling","ea",0.45],[15,"Fernco","ea",5.46],[15,"Tee","ea",1.68],[15,"Trap","ea",3.55],[15,"22.5° elbow","ea",1.33],[15,"60° elbow","ea",2.23],[15,"Male adapter","ea",1.05],[15,"Female adapter","ea",1.04],[15,"Male marvel","ea",2.37],[15,"Cleanout","ea",2.31],[15,"Cap","ea",0.53],[15,"St. 22° elbow","ea",4.36],[15,"Test tee","ea",5.19],[15,"J hook","ea",0.62],[15,"Strut clamp","ea",2.86],[16,"Foam core pipe","ft",0.65],[16,"Solid core pipe","ft",0.75],[16,"90° elbow","ea",1.85],[16,"St. 90° elbow","ea",1.91],[16,"45° elbow","ea",1.71],[16,"St. 45° elbow","ea",1.75],[16,"Coupling","ea",0.76],[16,"Fernco","ea",5.87],[16,"Tee","ea",2.46],[16,"Trap","ea",4.33],[16,"2×2×1-1/2 tee","ea",2.18],[16,"Inside pipe coupling","ea",16.48],[16,"22° elbow","ea",1.58],[16,"St. 22° elbow","ea",3.87],[16,"60° elbow","ea",2.6],[16,"2×1-1/2 bush","ea",0.79],[16,"Wye","ea",3],[16,"2×1-1/2 wye","ea",3.67],[16,"Male adapter","ea",1.41],[16,"Female adapter","ea",1.78],[16,"J hook","ea",0.71],[16,"2×1-1/2 double tee","ea",3.91],[16,"Cleanout","ea",2.88],[16,"Brass No-Caulk Shower Strainer","ea",35],[16,"AAV","ea",12.78],[16,"No hub adapter","ea",2.37],[16,"Test tee","ea",6.02],[16,"Strut clamp","ea",3.39],[17,"Foam core pipe","ft",1.19],[17,"90° elbow","ea",4.44],[17,"St. 90° elbow","ea",5.3],[17,"45° elbow","ea",3.98],[17,"St. 45° elbow","ea",4.56],[17,"Coupling","ea",2.16],[17,"Slip coupling","ea",4.37],[17,"Wye","ea",8.11],[17,"Tee","ea",6.48],[17,"3×2 wye","ea",6],[17,"3×1-1/2 wye","ea",5.42],[17,"3×2 tee","ea",4.88],[17,"3×1-1/2 tee","ea",4.7],[17,"J hook","ea",0.83],[17,"3×2 Fernco","ea",8.08],[17,"30×40 bush","ea",10.21],[17,"Trap","ea",14.62],[17,"3×2 coupling","ea",3.13],[17,"Fernco","ea",7.93],[17,"Cap","ea",4.86],[17,"Test tee","ea",9.42],[17,"St. 22° elbow","ea",6.03],[17,"22° elbow","ea",3.9],[17,"S hook","ea",1.64],[17,"Strut clamp","ea",4.29],[18,"Pipe","ft",1.3],[18,"90° elbow","ea",6.71],[18,"St. 90° elbow","ea",8.52],[18,"45° elbow","ea",5.91],[18,"St. 45° elbow","ea",6.25],[18,"Coupling","ea",2.99],[18,"Fernco","ea",7.93],[18,"Wye","ea",10.71],[18,"3×2 wye","ea",9.97],[18,"3×1-1/2 wye","ea",10.21],[18,"Tee","ea",10.16],[18,"3×2 tee","ea",8.74],[18,"3×1-1/2 tee","ea",8.6],[18,"22° elbow","ea",7.97],[18,"3×2 coupling","ea",6.81],[18,"Flange","ea",11.43],[18,"30×40 bush","ea",10.21],[19,"Foam core pipe","ft",1.75],[19,"90° elbow","ea",8.77],[19,"St. 90° elbow","ea",8.87],[19,"45° elbow","ea",7.29],[19,"St. 45° elbow","ea",6.46],[19,"Coupling","ea",3.66],[19,"Fernco","ea",9.92],[19,"4×3 wye","ea",11.94],[19,"4×2 wye","ea",8.81],[19,"Wye","ea",14.71],[19,"22° elbow","ea",6.16],[19,"Cleanout w/ plug","ea",7.43],[19,"Trap","ea",35.2],[19,"4×3 bush SCH 40","ea",3.38],[19,"4×3 bush SCH 30","ea",9.8],[19,"60° elbow","ea",12.79],[19,"J hook","ea",1.49],[19,"Test tee","ea",19.87],[19,"Slab flange","ea",4.38],[19,"Back water valve","ea",94.68],[19,"4×3 coupling","ea",6.55],[19,"Cap","ea",11.04],[19,"Tub box","ea",8.09],[19,"PVC x no hub","ea",4.42],[19,"Female adapter","ea",5.04],[19,"Strut clamp","ea",7.21],[19,"Tear drop hanger","ea",12.79],[20,"90° elbow (PxP) HNBR","ea",15.94],[20,"St. 90° elbow","ea",16.76],[20,"45° elbow (PxP) HNBR","ea",17.12],[20,"St. 45° elbow (FtgxP) HNBR","ea",17.12],[20,"Coupling w/ stop HNBR","ea",14.71],[20,"Coupling no stop","ea",18.45],[20,"Ball valve (bronze)","ea",76.49],[20,"Male adapter (PxM NPT) HNBR","ea",21.05],[20,"Female adapter HNBR","ea",18.88],[21,"90° elbow (PxP) HNBR","ea",18.16],[21,"St. 90° elbow (FtgxP)","ea",18.71],[21,"45° elbow (PxP) HNBR","ea",20.7],[21,"St. 45° elbow (FtgxP) HNBR","ea",20.7],[21,"Coupling w/ stop HNBR","ea",16.88],[21,"Coupling no stop","ea",21.05],[21,"Ball valve (bronze)","ea",86.8],[21,"Male adapter (PxM NPT) HNBR","ea",22.88],[21,"Female adapter (PxF NPT) HNBR","ea",21.61],[22,"90° elbow (PxP) HNBR","ea",22.06],[22,"St. 90° elbow (FtgxP)","ea",22.72],[22,"45° elbow (PxP) HNBR","ea",25.86],[22,"St. 45° elbow (FtgxP)","ea",25.86],[22,"Coupling w/ stop HNBR","ea",24.95],[22,"Coupling w/o stop HNBR","ea",29.07],[22,"Ball valve (bronze)","ea",100.6],[22,"Male adapter (PxM NPT) HNBR","ea",28.66],[22,"Female adapter (PxF NPT) HNBR","ea",28.44],[23,"1\" copper nail hanger","ea",0.32],[23,"1\" copper bell hanger","ea",1.41],[23,"1\" copper strut clamp","ea",1.96],[23,"1\" copper tear drop","ea",2.36],[23,"1\" copper flat strap","ea",0.32],[23,"1\" copper mickey mouse strap","ea",0.41],[23,"3/4\" copper nail hanger","ea",0.21],[23,"3/4\" copper strut clamp","ea",1.8],[23,"3/4\" copper bell hanger","ea",1.27],[23,"3/4\" copper tear drop","ea",2.26],[23,"3/4\" copper flat strap","ea",0.3],[23,"3/4\" copper mickey mouse strap","ea",0.35],[23,"1/2\" copper nail hanger","ea",0.15],[23,"1/2\" copper strut clamp","ea",1.75],[23,"1/2\" copper bell hanger","ea",1.96],[23,"1/2\" copper tear drop","ea",2.36],[23,"1/2\" copper flat strap","ea",0.25],[23,"1/2\" copper mickey mouse strap","ea",0.28],[24,"Wax seal","ea",1.67],[24,"Johnny bolts","ea",7],[24,"1/2\" escutcheons","ea",0.49],[24,"20\" braided toilet supply","ea",4.65],[24,"20\" braided lav supply","ea",3.51],[24,"1/2×3/8 compression angle stop","ea",9.65],[24,"1/2×1/4 compression angle stop","ea",8.81],[24,"1-1/2 bag traps","ea",3.03],[24,"Slip continuous waste end outlet","ea",5.71],[24,"1-1/2 flat head tailpiece extension","ea",1.95],[24,"1-1/2 slip extension double sided","ea",1.69],[24,"Basket strainer kitchen deep","ea",14.03],[24,"1/2\" bumper","ea",12.93],[24,"Dishwasher hose & connection 6'","ea",10.05],[24,"6' ice maker supply braided","ea",19.7],[24,"Hose clamp","ea",2],[24,"Dishwasher tee","ea",2.75],[24,"Washing machine hoses","ea",17.25],[24,"1/2\" pro pex x copper 90 stub out","ea",10.97],[24,"Purple nurple","ea",0.62],[24,"10\" Woodford sillcock","ea",45.5],[24,"Laundry box","ea",70],[24,"1/2\" pro pex step 1/4 turn","ea",10.8],[24,"Hold rite bracket","ea",3.88],[24,"Ice maker box Uponor","ea",50.71],[24,"1\" vac breaker with unions","ea",188.24],[25,"Kohler elongated toilet","ea",165.54],[25,"Kohler tank","ea",104.75],[25,"Elongated seat open","ea",28.92],[25,"Urinal flush valve","ea",262.42],[25,"Urinal flange","ea",16.7],[25,"50 gal electric water heater","ea",520],[25,"50 gal PV 40,000 BTU","ea",1300.15],[25,"75 gal PV 75,000 BTU","ea",1645],[25,"50 gal PV 65,000 BTU","ea",2559.38],[25,"40 gal 40,000 BTU reg vent","ea",630],[25,"10,000 valve","ea",61],[25,"Standard chrome trim","ea",122.73],[25,"Watco trip waste","ea",21.28],[25,"Sterling 60×32 tub w/ walls","ea",940],[25,"Chrome door clear glass 6×32 tub","ea",488.47],[25,"Oasis 60×30 shower w/ seat","ea",892],[25,"Shower door 60×30 chrome/clear","ea",535],[25,"Sterling 60×32 shower with wall","ea",690],[25,"Oasis 60×32 tub/shower w/ walls","ea",810],[25,"Oasis 60×32 shower w/ walls","ea",857],[26,"40 gal Reg Vent (Nat Gas or Propane)","job",2500],[26,"50 gal 40k BTU Power Vent (Nat Gas or Propane)","job",4500],[26,"50 gal 65k BTU Power Vent (Nat Gas or Propane)","job",6000],[26,"Navien 240-A Tankless (Nat Gas or Propane)","job",7000],[27,"Liberty Sewage pump","ea",380],[27,"Zoeller Sewage pump","ea",400],[27,"Liberty SJ10 Sump Pump","ea",220],[27,"Zoeller M53 Submersible Sump Pump","ea",207],[28,"1-1/2\" PVC Check/Ball Valve Combo","ea",55],[28,"2\" PVC Check/Ball Valve Combo","ea",78.49],[29,"Moen 1/2 HP Garbage Disposal","ea",88],[29,"Badger 5XL 1/2 HP Corded","ea",136],[29,"Badger 7XL 3/4 HP Corded","ea",145],[30,"Small Drain Machine","ea",150],[30,"Large Drain Machine","ea",250],[30,"Camera","ea",50],[30,"Jetter","ea",500],[25,"Mop Basin Faucet","ea",149],[24,"Ice Maker Box Pro Pex","ea",98.5]]}; // copy of the ASR Price Book (steiner007.github.io/asr-pricing), Dec 20 2026
+const BOOK_DATE='Dec 20, 2026';
+const RATES={tax:0.06,markup:1.5,r1:175,r2:225,card:0.035};
+let BOOK={items:new Map(),src:'copy'};
+const bkey=(cat,name)=>cat+'|'+name;
+const pct=v=>Math.round(v*1000)/10;
+const money=v=>'$'+(Math.round(num(v)*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+function lsJSON(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
+function setBook(rows,src){ // rows: [{cat,name,unit,price,src:'b'|'u'}]
+ const ed=lsJSON('asr_edits_v2',{}),m=new Map(); // his price edits, when this app shares storage with the Price Book
+ for(const r of rows){const e=ed[r.src+':'+r.cat+'|'+r.name];if(e&&e.deleted) continue;
+  const it={cat:r.cat,name:r.name,unit:r.unit,price:num(r.price)};if(e&&e.price!=null&&isFinite(Number(e.price))) it.price=Number(e.price);
+  m.set(bkey(r.cat,r.name),it)}
+ BOOK={items:m,src};
+}
+function snapRows(){return BOOK_SNAP.items.map(([c,n,u,p])=>({cat:BOOK_SNAP.cats[c],name:n,unit:u,price:p,src:'b'}))}
+function userRows(extra){const u=[].concat(lsJSON('asr_user_products',[]),extra||[]);return u.filter(p=>p&&p.cat&&p.name).map(p=>({cat:String(p.cat),name:String(p.name),unit:String(p.unit||'ea'),price:num(p.price),src:'u'}))}
+setBook(snapRows().concat(userRows()),'copy');
+function parseBook(html){ // read PRICE_DATA lines from the Price Book page without running it
+ const a=html.indexOf('const PRICE_DATA'),b=html.indexOf('];',a);if(a<0||b<0) return null;
+ const re=/\{\s*cat:\s*'((?:[^'\\]|\\.)*)',\s*name:\s*'((?:[^'\\]|\\.)*)',\s*unit:\s*'((?:[^'\\]|\\.)*)',\s*price:\s*([\d.]+)/g,un=s=>s.replace(/\\(.)/g,'$1'),out=[];let m;
+ const body=html.slice(a,b);while((m=re.exec(body))) out.push({cat:un(m[1]),name:un(m[2]),unit:un(m[3]),price:Number(m[4]),src:'b'});
+ const r=/const TAX = ([\d.]+), MARKUP = ([\d.]+), RATE1 = ([\d.]+), RATE2 = ([\d.]+), CARD_FEE = ([\d.]+)/.exec(html);
+ return out.length>100?{rows:out,rates:r?{tax:+r[1],markup:+r[2],r1:+r[3],r2:+r[4],card:+r[5]}:null}:null;
+}
+(async()=>{ // the phone app lives next to the Price Book, so it can read the newest prices
+ if(!/github\.io$/.test(location.hostname)) return;
+ try{const res=await fetch('/asr-pricing/index.html',{cache:'no-store'});if(!res.ok) return;const p=parseBook(await res.text());if(!p) return;
+  let extra=[];try{const r2=await fetch('/asr-pricing/products.json',{cache:'no-store'});if(r2.ok){const j=await r2.json();if(Array.isArray(j)) extra=j}}catch(e){}
+  if(p.rates) Object.assign(RATES,p.rates);setBook(p.rows.concat(userRows(extra)),'live');
+  if(!sheet.hidden&&sheet.dataset.pg) pageAgain();render();
+ }catch(e){}
+})();
+
+/* which Price Book line a list item is */
+const SZN=t=>t==='1-1/2'?1.5:Number(t);
+const BCAT={1.5:'1-1/2" PVC DWV',2:'2" PVC DWV',4:'4" PVC'};
+const cat3=()=>S.p3==='40'?'3" PVC SCH 40':'3" DWV SCH 30';
+const other3=()=>S.p3==='40'?'3" DWV SCH 30':'3" PVC SCH 40';
+const catOfSz=s=>s===3?cat3():BCAT[s];
+function look(s,name,guess){ // -> {k,guess,note} or null
+ const c=catOfSz(s);if(!c) return null;
+ if(BOOK.items.has(bkey(c,name))) return {k:bkey(c,name),guess:!!guess};
+ if(s===3&&BOOK.items.has(bkey(other3(),name))) return {k:bkey(other3(),name),guess:true,note:'only on your 3" '+(S.p3==='40'?'Sch 30':'Sch 40')+' list'};
+ return null;
+}
+const RED={'2x1.5':[2,'2×1-1/2 bush'],'3x2':[3,'3×2 coupling'],'4x3':[4,'4×3 coupling']};
+const TEE={'2x1.5':'2×2×1-1/2 tee','3x2':'3×2 tee','3x1.5':'3×1-1/2 tee'};
+const WYE={'2x1.5':'2×1-1/2 wye','3x2':'3×2 wye','3x1.5':'3×1-1/2 wye','4x3':'4×3 wye','4x2':'4×2 wye'};
+function mapItem(t){ // one fitting line from the list -> [{k,qty,guess,note}] or null when it isn't on the price sheet
+ const m=/^(\d(?:-1\/2)?)(?:x(\d(?:-1\/2)?))?"?\s+(.+)$/.exec(t);if(!m) return null;
+ const A=SZN(m[1]),B=m[2]?SZN(m[2]):null,rest=m[3].trim(),pair=B?A+'x'+B:'',one=(x)=>x?[{...x,qty:1}]:null;
+ const wye=(guess)=>B?(WYE[pair]?look(A,WYE[pair],guess):null):(A===1.5?null:look(A,'Wye',guess));
+ if(rest==='45') return one(look(A,'45° elbow'));
+ if(rest==='street 45') return one(look(A,'St. 45° elbow'));
+ if(rest==='22-1/2') return one(look(A,A===1.5?'22.5° elbow':'22° elbow'));
+ if(/^90( \(|$)/.test(rest)) return one(look(A,'90° elbow'));
+ if(rest==='reducer'){const r=RED[pair];return r?one(look(r[0],r[1])):null}
+ if(rest==='san tee') return one(B?(TEE[pair]?look(A,TEE[pair]):null):(A===4?null:look(A,'Tee')));
+ if(rest==='wye') return one(wye());
+ if(rest==='wye (check angles)') return one(wye(true));
+ if(/^combo/.test(rest)){const w=wye(),s=look(B||A,'St. 45° elbow');return w&&s?[{...w,qty:1},{...s,qty:1}]:null}
+ if(rest==='cleanout tee') return one(look(A,'Test tee'));
+ if(rest==='cleanout adapter + plug') return one(look(A,A===4?'Cleanout w/ plug':'Cleanout'));
+ if(rest==='p-trap') return one(look(A,'Trap'));
+ if(rest==='closet flange'){const k=bkey('3" DWV SCH 30','Flange');return BOOK.items.has(k)?[{k,qty:1,guess:true,note:'check it is the flange you use'}]:null}
+ if(/^backwater valve/.test(rest)){const k=bkey('4" PVC','Back water valve');return A===4&&BOOK.items.has(k)?[{k,qty:1,guess:false}]:null}
+ if(rest==='washer box'){const k=bkey('Finish Connections','Laundry box');return BOOK.items.has(k)?[{k,qty:1,guess:true,note:'priced as your laundry box'}]:null}
+ return null; // LS 90, floor drain, trap adapter, access box, cross and anything new
+}
+function pipeKey(s){
+ const name=s===3?(S.p3==='40'?'Foam core pipe':'Pipe'):s===2&&S.p2==='solid'?'Solid core pipe':'Foam core pipe';
+ return look(s,name);
+}
+const MC=dr=>{if(!dr.money||typeof dr.money!=='object') dr.money={};const c=dr.money;c.q=c.q||{};c.x=c.x||{};c.add=c.add||{};c.xq=c.xq||{};return c};
+function priceOut(dr=DR()){ // the cart: lines from the layout, his changes, and items he added
+ const c0=dr.money&&typeof dr.money==='object'?dr.money:{},c={q:c0.q||{},x:c0.x||{},add:c0.add||{},xq:c0.xq||{}},lines=new Map(),miss=new Map();
+ const addL=(k,qty,from,guess,note)=>{const it=BOOK.items.get(k);if(!it) return;const l=lines.get(k)||{k,it,auto:0,guess:false,notes:new Set(),from:new Set()};l.auto+=qty;if(guess) l.guess=true;if(note) l.notes.add(note);if(from) l.from.add(from);lines.set(k,l)};
+ for(const m of [materials(dr),materials(dr.wall)]){
+  for(const [t,cnt] of m.fl){const r=mapItem(t);if(r) for(const x of r) addL(x.k,x.qty*cnt,t,x.guess,x.note);else miss.set(t,(miss.get(t)||0)+cnt)}
+  for(const [sz,ft] of m.pl){const r=pipeKey(sz);if(r) addL(r.k,ft,inch(sz)+' pipe',r.guess,r.note);else miss.set(inch(sz)+' pipe',(miss.get(inch(sz)+' pipe')||0)+ft)}
+ }
+ for(const l of lines.values()) if(l.it.unit==='ft') l.auto=Math.ceil(l.auto-1e-6);
+ for(const [k,q] of Object.entries(c.add)){const it=BOOK.items.get(k);if(!it) continue;const l=lines.get(k)||{k,it,auto:0,guess:false,notes:new Set(),from:new Set()};l.added=num(q);lines.set(k,l)}
+ const out=[];
+ for(const l of lines.values()){const base=l.auto+(l.added||0);l.qty=c.q[l.k]!=null?num(c.q[l.k]):base;l.removed=!!c.x[l.k];l.total=l.qty*l.it.price;out.push(l)}
+ out.sort((a,b)=>a.it.cat.localeCompare(b.it.cat,'en',{numeric:true})||a.it.name.localeCompare(b.it.name));
+ const xp=S.xp||{},mis=[...miss.entries()].map(([t,q])=>{const qty=c.xq[t]!=null?num(c.xq[t]):(/ pipe$/.test(t)?Math.ceil(q):q),p=xp[t];return {t,qty,price:p!=null&&p!==''?num(p):null,removed:!!c.x['?'+t]}});
+ const live=out.filter(l=>!l.removed&&l.qty>0),mLive=mis.filter(x=>!x.removed&&x.qty>0);
+ const cost=live.reduce((s,l)=>s+l.total,0)+mLive.reduce((s,x)=>s+(x.price!=null?x.price*x.qty:0),0);
+ return {lines:out,miss:mis,cost,live,mLive,unpriced:mLive.filter(x=>x.price==null).length,guesses:live.filter(l=>l.guess).length};
+}
+function totalsOf(dr=DR(),po=priceOut(dr)){
+ const c=dr.money||{},tax=po.cost*RATES.tax,withTax=po.cost+tax,bill=withTax*RATES.markup;
+ const techs=c.techs==='2'?'2':'1',rate=techs==='2'?RATES.r2:RATES.r1,hrs=Math.max(0,num(c.hrs)),labor=hrs*rate;
+ const subtotal=bill+labor,card=!!c.card,cardFee=card?subtotal*RATES.card:0;
+ return {po,cost:po.cost,tax,withTax,bill,keep:bill-withTax,techs,rate,hrs,labor,subtotal,card,cardFee,grand:subtotal+cardFee};
+}
+const lineName=it=>{const sz=/^(\d[\d\-\/]*")/.exec(it.cat);return (sz&&!/^[\d\-\/]+×/.test(it.name)&&!it.name.startsWith(sz[1])?sz[1]+' ':'')+it.name+(/SCH 30/.test(it.cat)?' (Sch 30)':/SCH 40/.test(it.cat)?' (Sch 40)':'')};
+const qfmt=q=>String(Math.round(num(q)*100)/100);
+function partsText(dr=DR()){
+ const po=priceOut(dr);let s=dr.name+' - parts\n';
+ for(const l of po.live) s+=`${qfmt(l.qty)} - ${lineName(l.it)}${l.guess?' ?':''}\n`;
+ for(const x of po.mLive) s+=`${qfmt(x.qty)} - ${x.t} ?\n`;
+ return s.trim();
+}
+function moneyChanged(){const d=DR();d.updated=Date.now();d.edited=true;saveLocal();queueSync(d.id);renderLive()}
+async function copyText(t,ok){try{await navigator.clipboard.writeText(t);toast(ok||'Copied')}catch(e){
+ const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();let done=false;try{done=document.execCommand('copy')}catch(e2){}ta.remove();toast(done?(ok||'Copied'):'Copy was blocked here')}}
+async function shareText(title,t){if(navigator.share){try{await navigator.share({title,text:t});return}catch(e){if(e&&e.name==='AbortError') return}}copyText(t)}
+var pg=null;function pageAgain(){if(pg==='price') priceSheet();else if(pg==='tm') tmSheet();else if(pg==='inv') invoiceSheet()}
+const srcLine=()=>BOOK.src==='live'?'Prices from your ASR Price Book, read just now.':`Prices from a copy of your ASR Price Book from ${BOOK_DATE}.`+(/github\.io$/.test(location.hostname)?' The newest copy did not load.':' This page can\'t open the Price Book itself, so price edits made there after that date don\'t show here. The Pipe Layout app on your home screen reads the newest prices.');
+function openPage(name,html,bind){openSheet(html,el=>{sheet.dataset.pg=name;pg=name;if(bind) bind(el)})}
+
+function priceSheet(){
+ const dr=DR(),c=MC(dr),t=totalsOf(dr),po=t.po;
+ if(!po.lines.length&&!po.miss.length&&!dr.pipes.length&&!dr.wall.pipes.length){openPage('price',head('Price it out')+'<p>Lay some pipe first, or start from a photo of a sketch, and the parts land in the cart here.</p>');return}
+ const row=l=>`<li class="pr${l.removed?' off':''}"><input type="number" inputmode="decimal" min="0" step="any" value="${qfmt(l.qty)}" data-q="${esc(l.k)}" aria-label="Quantity"><span><b>${esc(lineName(l.it))}</b>${l.guess?' <i class="qm">?</i>':''}<em>${money(l.it.price)}/${esc(l.it.unit)}${l.notes.size?' · '+esc([...l.notes].join(', ')):''}${l.added&&!l.auto?' · you added':''}</em></span><strong>${l.removed?'':money(l.qty*l.it.price)}</strong><button class="rm" data-x="${esc(l.k)}" aria-label="${l.removed?'Put back':'Remove'}">${l.removed?'↺':'✕'}</button></li>`;
+ const mrow=x=>`<li class="pr${x.removed?' off':''}"><input type="number" inputmode="decimal" min="0" step="any" value="${qfmt(x.qty)}" data-mq="${esc(x.t)}" aria-label="Quantity"><span><b>${esc(x.t)}</b> <i class="qm">?</i><em>Not on your price sheet. Type a price to count it.</em></span><input class="pin" type="number" inputmode="decimal" min="0" step="0.01" placeholder="$ each" value="${x.price!=null?x.price:''}" data-mp="${esc(x.t)}" aria-label="Price each"><button class="rm" data-x="${esc('?'+x.t)}" aria-label="${x.removed?'Put back':'Remove'}">${x.removed?'↺':'✕'}</button></li>`;
+ openPage('price',head('Price it out · '+esc(dr.name))+
+  `<p>${esc(srcLine())}</p>`+
+  `<div class="row"><span class="lbl">3" pipe</span><span class="seg"><button class="${S.p3!=='40'?'on':''}" data-p3="30">Sch 30</button><button class="${S.p3==='40'?'on':''}" data-p3="40">Sch 40</button></span><span class="lbl">2"</span><span class="seg"><button class="${S.p2!=='solid'?'on':''}" data-p2="foam">Foam</button><button class="${S.p2==='solid'?'on':''}" data-p2="solid">Solid</button></span></div>`+
+  `<h3>Cart · ${po.live.length+po.mLive.length} lines</h3><ul class="list cart">${po.lines.map(row).join('')}${po.miss.map(mrow).join('')}</ul>`+
+  (po.guesses||po.unpriced?`<p><i class="qm">?</i> means check it: ${po.guesses?`${po.guesses} line${po.guesses>1?'s are':' is'} my best match on your price sheet`:''}${po.guesses&&po.unpriced?', and ':''}${po.unpriced?`${po.unpriced} line${po.unpriced>1?'s aren\'t':' isn\'t'} on it yet and ${po.unpriced>1?'aren\'t':'isn\'t'} in the total`:''}.</p>`:'')+
+  `<h3>Add from your price sheet</h3><input type="text" id="padd" placeholder="Search, like 3 wye or glue" autocomplete="off"><div id="pres"></div>`+
+  `<div class="tot"><div><span>Parts at our cost</span><b>${money(t.cost)}</b></div><div><span>Tax ${pct(RATES.tax)}%</span><b>${money(t.tax)}</b></div><div class="big"><span>Parts billed (×${RATES.markup})</span><b>${money(t.bill)}</b></div></div>`+
+  `<button class="btn pri wide" id="toTM">Next: time and materials sheet</button><button class="btn wide" id="cpP">Copy parts list</button>`+
+  (Object.keys(c.q).length||Object.keys(c.x).length||Object.keys(c.add).length||Object.keys(c.xq).length?'<button class="btn wide" id="rst">Go back to the parts from the drawing</button>':''),
+ el=>{
+  el.querySelectorAll('[data-p3]').forEach(b=>b.onclick=()=>{S.p3=b.dataset.p3;saveLocal();renderLive();priceSheet()});
+  el.querySelectorAll('[data-p2]').forEach(b=>b.onclick=()=>{S.p2=b.dataset.p2;saveLocal();renderLive();priceSheet()});
+  el.querySelectorAll('[data-q]').forEach(i=>i.onchange=()=>{const k=i.dataset.q,v=num(i.value);if(v<=0) c.x[k]=1;else{c.q[k]=v;delete c.x[k]}moneyChanged();priceSheet()});
+  el.querySelectorAll('[data-mq]').forEach(i=>i.onchange=()=>{const k=i.dataset.mq,v=num(i.value);if(v<=0) c.x['?'+k]=1;else{c.xq[k]=v;delete c.x['?'+k]}moneyChanged();priceSheet()});
+  el.querySelectorAll('[data-mp]').forEach(i=>i.onchange=()=>{S.xp=S.xp||{};const v=i.value.trim();if(v===''||num(v)<0) delete S.xp[i.dataset.mp];else S.xp[i.dataset.mp]=num(v);saveLocal();renderLive();priceSheet()});
+  el.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const k=b.dataset.x;if(c.x[k]) delete c.x[k];else{c.x[k]=1;if(!k.startsWith('?')&&c.add[k]&&!(po.lines.find(l=>l.k===k)||{}).auto) delete c.add[k]}moneyChanged();priceSheet()});
+  const inp=el.querySelector('#padd'),res=el.querySelector('#pres');
+  inp.oninput=()=>{const q=inp.value.toLowerCase().replace(/["°]/g,'').split(/\s+/).filter(Boolean);if(!q.length){res.innerHTML='';return}
+   const hits=[...BOOK.items.entries()].filter(([k,it])=>{const h=(it.cat+' '+it.name).toLowerCase().replace(/["°]/g,'').replace(/×/g,'x');return q.every(w=>h.includes(w))}).slice(0,8);
+   res.innerHTML=hits.length?`<ul class="list">${hits.map(([k,it])=>`<li><button class="addi" data-add="${esc(k)}"><b>${esc(lineName(it))}</b><em>${esc(it.cat)} · ${money(it.price)}/${esc(it.unit)}</em></button></li>`).join('')}</ul>`:'<p>Nothing on your price sheet matches that.</p>';
+   res.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const k=b.dataset.add;c.add[k]=num(c.add[k])+1;delete c.x[k];if(c.q[k]!=null) c.q[k]=num(c.q[k])+1;moneyChanged();toast('Added');priceSheet()})};
+  el.querySelector('#toTM').onclick=tmSheet;
+  el.querySelector('#cpP').onclick=()=>copyText(partsText(dr),'Parts list copied');
+  const r=el.querySelector('#rst');if(r) r.onclick=()=>{c.q={};c.x={};c.add={};c.xq={};moneyChanged();priceSheet()};
+ });
+}
+function tmText(dr=DR()){
+ const t=totalsOf(dr);
+ return `${dr.name} - time and materials (crew only)\n${new Date().toLocaleDateString()}\n\n`+
+  `Parts at our cost: ${money(t.cost)}\nTax: ${money(t.tax)}\nParts estimated total (billed x${RATES.markup}): ${money(t.bill)}\n`+
+  `Labor estimated total: ${money(t.labor)} (${qfmt(t.hrs)} hrs x $${t.rate}, ${t.techs} tech${t.techs==='2'?'s':''})\n`+
+  `Subtotal: ${money(t.subtotal)}\n`+(t.card?`Card fee ${pct(RATES.card)}%: ${money(t.cardFee)}\n`:'')+`Estimated job total: ${money(t.grand)}\n\nMarkup kept on parts: ${money(t.keep)}`+
+  (t.po.unpriced?`\nNot priced yet: ${t.po.unpriced} line${t.po.unpriced>1?'s':''}`:'')+'\n\n'+partsText(dr);
+}
+function tmSheet(){
+ const dr=DR(),c=MC(dr),t=totalsOf(dr);
+ openPage('tm',head('Time and materials')+
+  `<p class="crew">Crew only. The customer never sees this sheet.</p>`+
+  `<h3>Labor hours</h3><div class="row hrs"><button class="btn" data-h="-0.25">−</button><input type="number" inputmode="decimal" min="0" step="0.25" id="hrs" value="${t.hrs||''}" placeholder="0"><button class="btn" data-h="0.25">+</button><button class="chip" data-h="1">+1h</button><button class="chip" data-h="4">+4h</button><button class="chip" data-h="8">+8h</button></div>`+
+  `<div class="row" style="margin-top:8px"><span class="seg"><button class="${t.techs==='1'?'on':''}" data-t="1">1 tech · $${RATES.r1}/hr</button><button class="${t.techs==='2'?'on':''}" data-t="2">2 techs · $${RATES.r2}/hr</button></span></div>`+
+  `<div class="row" style="margin-top:8px"><span class="lbl">Paying with card?</span><span class="seg"><button class="${!t.card?'on':''}" data-c="0">No</button><button class="${t.card?'on':''}" data-c="1">Yes +${pct(RATES.card)}%</button></span></div>`+
+  `<div class="tot" id="tmt"></div>`+
+  `<button class="btn wide" id="cpT">Copy this sheet</button><button class="btn wide" id="bkP">Back to the parts cart</button>`+
+  `<div class="ask"><b>Do you want to make an invoice with this?</b><div class="row"><button class="btn pri" id="mkI">Make invoice</button><button class="btn" data-close>Not now</button></div></div>`,
+ el=>{
+  const fill=()=>{const t=totalsOf(dr);el.querySelector('#tmt').innerHTML=
+   `<div><span>Parts at our cost${t.po.unpriced?` <i class="qm">?</i> ${t.po.unpriced} not priced`:''}</span><b>${money(t.cost)}</b></div>`+
+   `<div><span>Tax ${pct(RATES.tax)}%</span><b>${money(t.tax)}</b></div>`+
+   `<div class="big"><span>Parts estimated total (billed ×${RATES.markup})</span><b>${money(t.bill)}</b></div>`+
+   `<div class="big"><span>Labor estimated total (${qfmt(t.hrs)} hr × $${t.rate})</span><b>${money(t.labor)}</b></div>`+
+   `<div><span>Subtotal</span><b>${money(t.subtotal)}</b></div>`+(t.card?`<div><span>Card fee ${pct(RATES.card)}%</span><b>${money(t.cardFee)}</b></div>`:'')+
+   `<div class="grand"><span>Estimated job total</span><b>${money(t.grand)}</b></div>`+
+   `<div class="keep"><span>Markup kept on parts</span><b>${money(t.keep)}</b></div>`};
+  fill();
+  const hi=el.querySelector('#hrs');
+  hi.oninput=()=>{c.hrs=hi.value;moneyChanged();fill()};hi.onblur=()=>{const h=num(hi.value);c.hrs=h>0?String(Math.round(h*4)/4):'';hi.value=c.hrs;moneyChanged();fill()};
+  el.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{const h=Math.max(0,Math.round((num(c.hrs)+Number(b.dataset.h))*4)/4);c.hrs=h?String(h):'';hi.value=c.hrs;moneyChanged();fill()});
+  el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{c.techs=b.dataset.t;moneyChanged();tmSheet()});
+  el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{c.card=b.dataset.c==='1';moneyChanged();tmSheet()});
+  el.querySelector('#cpT').onclick=()=>copyText(tmText(dr),'T&M sheet copied');
+  el.querySelector('#bkP').onclick=priceSheet;
+  el.querySelector('#mkI').onclick=invoiceSheet;
+ });
+}
+function bizOf(){S.biz=Object.assign({name:'ASR Plumbing',phone:'',addr:'',terms:''},S.biz||{});return S.biz}
+function invOf(dr){const c=MC(dr);if(!c.inv||typeof c.inv!=='object'){const dt=new Date(),p=n=>String(n).padStart(2,'0');c.inv={no:`${dt.getFullYear()}${p(dt.getMonth()+1)}${p(dt.getDate())}-1`,date:`${dt.getFullYear()}-${p(dt.getMonth()+1)}-${p(dt.getDate())}`,cust:'',addr:'',job:dr.name,desc:'Plumbing rough-in, labor and materials',show:'total'}}return c.inv}
+const fdate=s=>{const d=new Date(String(s)+'T12:00:00');return isNaN(d)?String(s||''):d.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})};
+function invLines(dr){const t=totalsOf(dr),v=invOf(dr),L=v.show==='split'?[['Labor',t.labor],['Materials',t.bill]]:[[v.desc||'Labor and materials',t.subtotal]];if(t.card) L.push([`Card fee (${pct(RATES.card)}%)`,t.cardFee]);return {L,t}}
+function invoiceHTML(dr){
+ const v=invOf(dr),b=bizOf(),{L,t}=invLines(dr);
+ return `<div class="inv"><div class="ih"><div><div class="ib1">${esc(b.name)}</div>${b.phone?`<div>${esc(b.phone)}</div>`:''}${b.addr?`<div>${esc(b.addr).replace(/\n/g,'<br>')}</div>`:''}</div><div class="ir"><div class="it">Invoice</div><div>No. ${esc(v.no)}</div><div>${esc(fdate(v.date))}</div></div></div>`+
+  `<div class="ibt"><span>Bill to</span><b>${esc(v.cust||'Customer')}</b>${v.addr?`<div>${esc(v.addr).replace(/\n/g,'<br>')}</div>`:''}</div>`+
+  `<div class="ijob"><span>Job</span><b>${esc(v.job||dr.name)}</b></div>`+
+  `<div class="il">${L.map(([k,x])=>`<div><span>${esc(k)}</span><b>${money(x)}</b></div>`).join('')}<div class="idue"><span>Total due</span><b>${money(t.grand)}</b></div></div>`+
+  (b.terms?`<div class="iterm">${esc(b.terms)}</div>`:'')+`<div class="ift">Thank you for choosing ${esc(b.name)}</div></div>`;
+}
+function invoiceText(dr){
+ const v=invOf(dr),b=bizOf(),{L,t}=invLines(dr);
+ return `${b.name}${b.phone?'\n'+b.phone:''}${b.addr?'\n'+b.addr:''}\n\nINVOICE No. ${v.no}\n${fdate(v.date)}\n\nBill to: ${v.cust||'Customer'}${v.addr?'\n'+v.addr:''}\nJob: ${v.job||dr.name}\n\n`+
+  L.map(([k,x])=>`${k}: ${money(x)}`).join('\n')+`\n\nTotal due: ${money(t.grand)}`+(b.terms?`\n\n${b.terms}`:'')+`\n\nThank you for choosing ${b.name}.`;
+}
+function invoiceSheet(){
+ const dr=DR(),v=invOf(dr),b=bizOf(),t=totalsOf(dr);
+ const f=(id,label,val,ph,type='text')=>`<label class="fld"><span>${label}</span><input type="${type}" id="${id}" value="${esc(val||'')}" placeholder="${esc(ph||'')}" maxlength="120"></label>`;
+ openPage('inv',head('Invoice')+
+  (t.hrs?'':'<p class="warn">No labor hours yet, so the invoice is parts only. Add hours on the time and materials sheet.</p>')+
+  (t.po.unpriced?`<p class="warn">${t.po.unpriced} part${t.po.unpriced>1?'s aren\'t':' isn\'t'} priced yet and ${t.po.unpriced>1?'aren\'t':'isn\'t'} in this total.</p>`:'')+
+  f('iCust','Customer',v.cust,'Name')+f('iAddr','Address',v.addr,'Street, city (optional)')+f('iJob','Job',v.job,dr.name)+
+  `<div class="row2">${f('iNo','Invoice no.',v.no,'')}${f('iDate','Date',v.date,'','date')}</div>`+
+  `<h3>The customer sees</h3><div class="row"><span class="seg"><button class="${v.show!=='split'?'on':''}" data-sh="total">One total</button><button class="${v.show==='split'?'on':''}" data-sh="split">Labor and materials</button></span></div>`+
+  (v.show!=='split'?f('iDesc','Line on the invoice',v.desc,'Plumbing rough-in, labor and materials'):'')+
+  `<h3>Preview</h3><div id="ipv">${invoiceHTML(dr)}</div>`+
+  `<button class="btn pri wide" id="iSh">Share or copy the invoice</button><button class="btn wide" id="iPr">Print or save as PDF</button>`+
+  `<details class="hw"><summary>Your business info on the invoice</summary>${f('bName','Business name',b.name,'ASR Plumbing')}${f('bPhone','Phone',b.phone,'(optional)')}${f('bAddr','Address',b.addr,'(optional)')}${f('bTerms','Payment terms or note',b.terms,'Like: Due on receipt (optional)')}</details>`+
+  `<button class="btn wide" id="iBk">Back to time and materials</button>`,
+ el=>{
+  const pv=()=>{el.querySelector('#ipv').innerHTML=invoiceHTML(dr)};
+  const bindV=(id,k)=>{const i=el.querySelector('#'+id);if(i) i.oninput=()=>{v[k]=i.value;moneyChanged();pv()}};
+  bindV('iCust','cust');bindV('iAddr','addr');bindV('iJob','job');bindV('iNo','no');bindV('iDate','date');bindV('iDesc','desc');
+  const bindB=(id,k)=>{const i=el.querySelector('#'+id);i.oninput=()=>{b[k]=i.value;saveLocal();pv()}};
+  bindB('bName','name');bindB('bPhone','phone');bindB('bAddr','addr');bindB('bTerms','terms');
+  el.querySelectorAll('[data-sh]').forEach(x=>x.onclick=()=>{v.show=x.dataset.sh;moneyChanged();invoiceSheet()});
+  el.querySelector('#iSh').onclick=()=>shareText('Invoice '+v.no,invoiceText(dr));
+  el.querySelector('#iPr').onclick=()=>printInvoice(dr);
+  el.querySelector('#iBk').onclick=tmSheet;
+ });
+}
+async function printInvoice(dr){
+ const css='body{font:15px/1.45 -apple-system,Helvetica,Arial,sans-serif;color:#111;margin:32px}'+INV_CSS;
+ const doc=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Invoice ${esc(invOf(dr).no)}</title><style>${css}</style></head><body>${invoiceHTML(dr)}</body></html>`;
+ const dl=window.claude&&window.claude.use?await window.claude.use('downloads').catch(()=>null):null;
+ if(dl){try{await dl.save({filename:`Invoice ${String(invOf(dr).no).replace(/[^\w\-]+/g,'')||'1'}.html`,data:new Blob([doc],{type:'text/html'})});toast('Saved. Open it and print or share it as a PDF.')}catch(e){if(e&&e.code!=='declined') toast('Saving was blocked here. Use Share instead.')}return}
+ let pa=document.getElementById('printArea');if(!pa){pa=document.createElement('div');pa.id='printArea';document.body.appendChild(pa)}
+ pa.innerHTML=invoiceHTML(dr);
+ try{window.print()}catch(e){toast('Printing is blocked here. Use Share instead.')}
+}
+const INV_CSS='.inv{border:1px solid #d9dde3;border-radius:12px;padding:18px;background:#fff;color:#111;font-size:14px}.inv .ih{display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid #1652c8;padding-bottom:10px}.inv .ib1{font-size:20px;font-weight:800;color:#1652c8}.inv .ir{text-align:right}.inv .it{font-size:18px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}.inv .ibt,.inv .ijob{margin-top:12px}.inv .ibt span,.inv .ijob span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#667}.inv .il{margin-top:14px;border-top:1px solid #e3e6ea}.inv .il div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #e3e6ea}.inv .il .idue{font-size:18px;font-weight:800;border-bottom:0;padding-top:12px}.inv .iterm{margin-top:12px;color:#444}.inv .ift{margin-top:16px;text-align:center;color:#667;font-size:13px}';
+
+/* ---------- photo of a rough sketch -> layout (reads it with Claude) ---------- */
+let SAMPLE=null,SAMPLE_IMG=false;
+(async()=>{try{if(!window.claude||!window.claude.use) return;const s=await window.claude.use('sample');if(!s) return;SAMPLE=s;const l=await s.limits().catch(()=>null);SAMPLE_IMG=!!(l&&l.images)}catch(e){}})();
+const CLAUDE_PAGE='https://claude.ai/artifact/5F2uLB1unoPWJfgNjKqaRH';
+function photoSheet(){
+ if(!SAMPLE||!SAMPLE_IMG){
+  openPage('photo',head('Layout from a photo')+
+   (/github\.io$/.test(location.hostname)?`<p>Reading a photo of a sketch takes Claude, and the Pipe Layout app on your home screen can't reach Claude by itself.</p><p>Open the Pipe layout page in Claude, take the photo there, then use <b>Menu › Move layouts</b> to bring the layout into this app.</p><a class="btn pri wide lnk" href="${CLAUDE_PAGE}" target="_blank" rel="noopener">Open the Pipe layout page in Claude</a>`:'<p>Claude isn\'t available to this page right now. Close the page, open it again and try once more.</p>'));
+  return}
+ openPage('photo',head('Layout from a photo')+
+  `<p>Snap your rough sketch and I'll draw it as a layout. Works best with dark pen, one layout per page, sizes written on the runs (3", 2") and fixtures labeled (WC, lav, shower, CO).</p>`+
+  `<label class="btn pri wide lnk">Take a photo<input type="file" accept="image/*" capture="environment" id="ph1" hidden></label>`+
+  `<label class="btn wide lnk">Pick a photo<input type="file" accept="image/*" id="ph2" hidden></label>`+
+  `<p>It starts a new drawing, so nothing you have now changes. Each photo uses a little of your Claude usage.</p>`,
+ el=>{for(const id of ['ph1','ph2']){const i=el.querySelector('#'+id);i.onchange=()=>{const f=i.files&&i.files[0];if(f) readPhoto(f)}}});
+}
+async function shrink(file){ // phones make huge photos; send a 2000 px JPEG
+ try{const url=URL.createObjectURL(file),img=new Image();img.src=url;await img.decode();const k=Math.min(1,2000/Math.max(img.naturalWidth,img.naturalHeight));
+  const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+  return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',0.88))}catch(e){return file}
+}
+const PHOTO_PROMPT=`You are reading a photo of a hand-drawn plumbing drain, waste and vent (DWV) rough-in sketch made by a plumber. Turn it into data for a layout app.
+Reply with ONLY one JSON object, shaped like this:
+{"view":"ground","title":"short name or empty","nodes":[{"id":"n1","x":0,"y":0,"fx":null,"label":""}],"pipes":[{"a":"n1","b":"n2","size":3,"len":null,"sizeSure":true}],"walls":[{"x1":0,"y1":0,"x2":10,"y2":0}],"labels":[{"x":2,"y":3,"text":"BATH"}],"notes":["short plain note"]}
+Rules:
+- view: "ground" for an underground or floor plan seen from above; "wall" for a view looking at a wall (an elevation with a floor line and pipes going up).
+- Coordinates are in feet. x grows to the right. On "ground", y grows down the page. On "wall", y is the height above the floor (up is positive) and the floor is y = 0.
+- Set the scale from written dimensions when there are any. On grid paper with no dimensions, one square is 1 ft. Otherwise estimate from normal room and fixture sizes.
+- Every pipe is one straight segment between two nodes. Put a node at every end, every turn and every place pipes join. When a branch joins the middle of another pipe, split that pipe at a shared node.
+- Drawn runs are nearly always horizontal, vertical or 45 degrees. Keep them at those angles.
+- size is the pipe size in inches: 1.5, 2, 3 or 4 (write 1-1/2 as 1.5). If no size is written, guess (toilet 3, main or building drain the biggest drawn, often 3 or 4; lav 1.5; shower, tub, kitchen sink, washer, floor drain 2) and set sizeSure to false.
+- len is a length in feet only when one is written next to that run (6'6" is 6.5); otherwise null.
+- fx marks what sits at a node: "wc" toilet, "lav" bathroom sink, "ks" kitchen sink, "sh" shower, "tub" tub, "fd" floor drain, "wm" washer or laundry standpipe, "co" cleanout, "stack" vent or stack riser going up, "bwv" backwater valve (a node in the middle of a pipe). Otherwise null. Common marks: WC or T = toilet, L or LAV = lav, KS = kitchen sink, S or SH = shower, BT or TUB = tub, FD = floor drain, WM or W/D = washer, CO = cleanout, V, VTR or STACK = stack.
+- Leave the end that runs out to the sewer or main with fx null.
+- walls are room walls that are drawn, in feet. labels are short words written on the sketch, like room names.
+- Do not add pipes that are not drawn. If part of the sketch can't be read, leave it out and say so in notes.
+- notes: at most 6 short, plain notes about anything you guessed or left out. If the photo is not a pipe sketch, return empty nodes and pipes and say so in notes.`;
+let photoCtl=null;
+async function readPhoto(file){
+ photoCtl=new AbortController();const ctl=photoCtl;
+ openPage('photo',head('Reading your sketch')+'<p id="phs">Looking at the photo… This can take up to a minute.</p><button class="btn wide" id="phx">Stop</button>',el=>{el.querySelector('#phx').onclick=()=>{ctl.abort();closeSheet()}});
+ try{
+  const img=await shrink(file);if(ctl.signal.aborted) return;
+  const o=await SAMPLE.json(PHOTO_PROMPT,{images:[img],modelTier:'complex',signal:ctl.signal});
+  if(ctl.signal.aborted) return;
+  const r=buildFromRead(o);
+  if(!r){openPage('photo',head('Layout from a photo')+'<p>I couldn\'t find pipe runs in that photo.</p>'+notesHTML(o)+'<button class="btn pri wide" id="again">Try another photo</button>',el=>{el.querySelector('#again').onclick=photoSheet});return}
+  photoDone(r,o);
+ }catch(e){
+  if(e&&e.code==='cancelled') return;
+  const why={not_granted:'The page wasn\'t allowed to use Claude, so it can\'t read photos here.',rate_limited:'Claude is busy or your usage limit was reached. Try again in a little while.',image_rejected:'That picture couldn\'t be used. Try another photo.',refused:'Claude couldn\'t read that photo. Try another one.',invalid_json:'The answer came back garbled. Try again.',images_unavailable:'This view can\'t send photos to Claude.'}[e&&e.code]||'Something went wrong reading the photo. Try again.';
+  openPage('photo',head('Layout from a photo')+`<p>${esc(why)}</p><button class="btn pri wide" id="again">Try again</button>`,el=>{el.querySelector('#again').onclick=photoSheet});
+ }
+}
+const notesHTML=o=>{const n=(o&&Array.isArray(o.notes)?o.notes:[]).filter(x=>typeof x==='string'&&x.trim()).slice(0,6);return n.length?`<h3>Notes from reading it</h3><ul class="list">${n.map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ul>`:''};
+function buildFromRead(o){
+ if(!o||typeof o!=='object'||!Array.isArray(o.nodes)||!Array.isArray(o.pipes)) return null;
+ const wall=o.view==='wall',raw={};
+ for(const n of o.nodes){if(!n||n.id==null) continue;const x=Number(n.x),y=Number(n.y);if(!isFinite(x)||!isFinite(y)) continue;raw[String(n.id)]={x,y:wall?-y:y,fx:FX[n.fx]?n.fx:null,label:typeof n.label==='string'?n.label.slice(0,30):''}}
+ const pipes=[];
+ for(const p of o.pipes){if(!p) continue;const a=String(p.a),b=String(p.b);if(!raw[a]||!raw[b]||a===b) continue;
+  if(pipes.some(q=>(q.a===a&&q.b===b)||(q.a===b&&q.b===a))) continue;
+  const s0=Number(p.size),size=SIZES.reduce((m,s)=>Math.abs(s-s0)<Math.abs(m-s0)?s:m,isFinite(s0)?SIZES[0]:3),len=Number(p.len);
+  pipes.push({a,b,size:isFinite(s0)?size:3,len:isFinite(len)&&len>0&&p.len!==null?len:null,guess:p.sizeSure===false||!isFinite(s0)})}
+ if(!pipes.length) return null;
+ // lay the runs out again from the most-connected node so every run sits at a clean 45 or 90
+ const adj={};for(const p of pipes){(adj[p.a]=adj[p.a]||[]).push(p);(adj[p.b]=adj[p.b]||[]).push(p)}
+ const pos={},order=Object.keys(adj).sort((x,y)=>adj[y].length-adj[x].length);
+ for(const start of order){if(pos[start]) continue;pos[start]={x:raw[start].x,y:raw[start].y};const q=[start];
+  while(q.length){const id=q.shift();for(const p of adj[id]){const o2=p.a===id?p.b:p.a;if(pos[o2]) continue;
+   const dx=raw[o2].x-raw[id].x,dy=raw[o2].y-raw[id].y,ang=Math.round(Math.atan2(dy,dx)/(Math.PI/4))*(Math.PI/4);
+   let L=p.len||Math.hypot(dx,dy);L=Math.max(0.5,Math.round(L*2)/2);
+   pos[o2]={x:pos[id].x+Math.cos(ang)*L,y:pos[id].y+Math.sin(ang)*L};q.push(o2)}}}
+ const xs=Object.values(pos).map(p=>p.x),ys=Object.values(pos).map(p=>p.y);
+ const ox=Math.min(...xs)<1?1-Math.min(...xs):0,oy=!wall&&Math.min(...ys)<1?1-Math.min(...ys):0;
+ const name=(typeof o.title==='string'&&o.title.trim()?o.title.trim().slice(0,40):'Photo sketch')+' '+new Date().toLocaleDateString([],{month:'short',day:'numeric'});
+ const dr=blank(name),d=wall?dr.wall:dr;dr.view=wall?'wall':'ground';
+ const R=v=>Math.round(v*1000)/1000,idm={};
+ for(const id in pos){const nid=uid();idm[id]=nid;d.nodes[nid]={x:R(pos[id].x+ox),y:R(pos[id].y+oy)};const r0=raw[id];if(r0.fx) d.nodes[nid].fx=r0.fx;if(r0.fx==='bwv') d.nodes[nid].bwv='nc'}
+ let guessed=0;
+ for(const p of pipes){const q={id:uid(),a:idm[p.a],b:idm[p.b],size:p.size};if(p.len) q.len=p.len;if(p.guess) guessed++;d.pipes.push(q)}
+ const fin=v=>isFinite(Number(v));
+ if(Array.isArray(o.walls)) for(const w of o.walls.slice(0,60)){if(!w||![w.x1,w.y1,w.x2,w.y2].every(fin)) continue;const f=v=>wall?-Number(v):Number(v);d.walls.push({id:uid(),x1:R(Number(w.x1)+ox),y1:R(f(w.y1)+oy),x2:R(Number(w.x2)+ox),y2:R(f(w.y2)+oy)})}
+ if(Array.isArray(o.labels)) for(const t of o.labels.slice(0,40)){if(!t||typeof t.text!=='string'||!t.text.trim()||!fin(t.x)||!fin(t.y)) continue;d.texts.push({id:uid(),x:R(Number(t.x)+ox),y:R((wall?-Number(t.y):Number(t.y))+oy),t:t.text.trim().slice(0,30)})}
+ for(const id in d.nodes){const n=d.nodes[id];if(n.fx==='bwv'&&d.pipes.filter(p=>p.a===id||p.b===id).length!==2) delete n.fx}
+ store.drawings[dr.id]=dr;store.cur=dr.id;hist=[];redoS=[];resetRun();saveLocal();queueSync(dr.id);fitView();render();
+ const fxs={};for(const id in d.nodes){const f=d.nodes[id].fx;if(f) fxs[f]=(fxs[f]||0)+1}
+ return {pipes:d.pipes.length,fxs,walls:d.walls.length,guessed,wall};
+}
+function photoDone(r,o){
+ const fx=Object.entries(r.fxs).map(([k,c])=>(c>1?c+' ':'')+FX[k]+(c>1&&!/s$/.test(FX[k])?'s':'')).join(', ');
+ openPage('photo',head('Here\'s your sketch')+
+  `<p>I drew ${r.pipes} pipe run${r.pipes>1?'s':''}${fx?', with '+esc(fx):''}${r.walls?' and the walls':''} on the ${r.wall?'Wall':'Ground'} layout. Turns are set to 45s and 90s, and lengths are as written or my estimate.</p>`+
+  (r.guessed?`<p class="warn">${r.guessed} run${r.guessed>1?'s had':' had'} no size written, so I guessed. Tap a pipe in Edit to fix one.</p>`:'')+
+  notesHTML(o)+
+  `<p>Look it over and fix anything in Edit. When it's right, tap <b>All done · Price it out</b> at the bottom of the list box.</p>`+
+  `<button class="btn pri wide" data-close>Look it over</button>`);
+}
+
+{const st=document.createElement('style');st.textContent=INV_CSS;document.head.appendChild(st)}
 
 /* ---------- picture export ---------- */
 function exportSVG(){
@@ -1256,7 +1616,7 @@ $('#listBtn').onclick=newSheet;$('#menuBtn').onclick=menuSheet;$('#nameBtn').onc
 $('#fit').onclick=()=>{fitView();render()};
 $('#liveMin').onclick=()=>{S.live=!S.live;saveLocal();render()};$('#liveOpen').onclick=()=>{if(S.ltab==='code'){codeTab=null;codeSheet()}else listSheet()};
 $('#tabList').onclick=()=>{S.ltab='list';S.live=true;saveLocal();render()};$('#tabCode').onclick=()=>{S.ltab='code';S.live=true;saveLocal();render()};
-$('#liveB').addEventListener('click',e=>{const c=e.target.closest('[data-at]');if(c) focusAt(c.dataset.at)});
+$('#liveB').addEventListener('click',e=>{if(e.target.closest('[data-go]')){priceSheet();return}const c=e.target.closest('[data-at]');if(c) focusAt(c.dataset.at)});
 $('#views').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.view===DR().view) return;resetRun();DR().view=b.dataset.view;saveLocal();fitView();render()});
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT') return;
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}
